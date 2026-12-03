@@ -15,15 +15,18 @@ import notificationRoutes from './routes/notifications.js';
 import reportRoutes from './routes/reports.js';
 import settingsRoutes from './routes/settings.js';
 
+const helmetMiddleware = (helmet as any).default || helmet;
+const rateLimitMiddleware = (rateLimit as any).default || rateLimit;
+
 const app = express();
 
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(helmetMiddleware({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Rate limiting on auth endpoints
-const authLimiter = rateLimit({
+const authLimiter = rateLimitMiddleware({
   windowMs: 15 * 60 * 1000,
   max: 100,
   standardHeaders: true,
@@ -59,7 +62,11 @@ async function bootstrap() {
   });
 }
 
-bootstrap().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  bootstrap().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
+
+export default app;
