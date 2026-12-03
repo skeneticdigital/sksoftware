@@ -23,7 +23,9 @@ if (env.DB_CLIENT === 'mysql') {
     pool: { min: 2, max: 10 },
   };
 } else {
-  const dbPath = path.resolve(__dirname, '../../', env.SQLITE_FILENAME);
+  const dbPath = process.env.VERCEL
+    ? '/tmp/sksoftware.db'
+    : path.resolve(__dirname, '../../', env.SQLITE_FILENAME);
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   dbConfig = {
     client: 'better-sqlite3',

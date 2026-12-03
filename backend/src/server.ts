@@ -33,7 +33,23 @@ const authLimiter = rateLimitMiddleware({
   legacyHeaders: false,
 });
 
+let migrated = false;
+app.use(async (_req, _res, next) => {
+  if (!migrated) {
+    migrated = true;
+    await runMigrations().catch((err) => {
+      migrated = false;
+      console.error('Migration error:', err);
+    });
+  }
+  next();
+});
+
 app.use('/uploads', express.static(UPLOADS_ROOT));
+
+app.get('/', (_req, res) => {
+  res.json({ status: 'ok', message: 'SKSoftware API Server is running', dbClient: env.DB_CLIENT });
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', serverTime: new Date().toISOString(), dbClient: env.DB_CLIENT });

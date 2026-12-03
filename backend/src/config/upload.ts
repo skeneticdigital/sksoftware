@@ -6,7 +6,9 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
+export const UPLOADS_ROOT = process.env.VERCEL
+  ? '/tmp/sksoftware-uploads'
+  : path.resolve(__dirname, '../../uploads');
 fs.mkdirSync(path.join(UPLOADS_ROOT, 'photos'), { recursive: true });
 fs.mkdirSync(path.join(UPLOADS_ROOT, 'questions'), { recursive: true });
 fs.mkdirSync(path.join(UPLOADS_ROOT, 'company'), { recursive: true });
