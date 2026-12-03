@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Local SQLite database & uploads
+backend/data/
+backend/uploads/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

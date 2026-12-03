@@ -1,0 +1,65 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { env } from './config/env.js';
+import { UPLOADS_ROOT } from './config/upload.js';
+import { runMigrations } from './db/migrate.js';
+import authRoutes from './routes/auth.js';
+import employeeRoutes from './routes/employees.js';
+import attendanceRoutes from './routes/attendance.js';
+import monitoringRoutes from './routes/monitoring.js';
+import questionRoutes from './routes/questions.js';
+import testRoutes from './routes/tests.js';
+import notificationRoutes from './routes/notifications.js';
+import reportRoutes from './routes/reports.js';
+import settingsRoutes from './routes/settings.js';
+
+const app = express();
+
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// Rate limiting on auth endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.use('/uploads', express.static(UPLOADS_ROOT));
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', serverTime: new Date().toISOString(), dbClient: env.DB_CLIENT });
+});
+
+app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/employees', employeeRoutes);
+app.use('/api/attendance', attendanceRoutes);
+app.use('/api/monitoring', monitoringRoutes);
+app.use('/api/questions', questionRoutes);
+app.use('/api/tests', testRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/settings', settingsRoutes);
+
+// Global error handler
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('Unhandled error:', err);
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
+});
+
+async function bootstrap() {
+  await runMigrations();
+  app.listen(env.PORT, () => {
+    console.log(`SKSoftware API Server running on http://localhost:${env.PORT} (${env.DB_CLIENT})`);
+  });
+}
+
+bootstrap().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});
