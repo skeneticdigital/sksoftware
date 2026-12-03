@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import { UPLOADS_ROOT } from './config/upload.js';
 import { runMigrations } from './db/migrate.js';
+import { runSeed } from './db/seed.js';
 import authRoutes from './routes/auth.js';
 import employeeRoutes from './routes/employees.js';
 import attendanceRoutes from './routes/attendance.js';
@@ -21,7 +22,12 @@ const rateLimitMiddleware = (rateLimit as any).default || rateLimit;
 const app = express();
 
 app.use(helmetMiddleware({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+app.use(
+  cors({
+    origin: process.env.VERCEL && !process.env.CORS_ORIGIN ? true : env.CORS_ORIGIN,
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -33,13 +39,13 @@ const authLimiter = rateLimitMiddleware({
   legacyHeaders: false,
 });
 
-let migrated = false;
+let initialized = false;
 app.use(async (_req, _res, next) => {
-  if (!migrated) {
-    migrated = true;
-    await runMigrations().catch((err) => {
-      migrated = false;
-      console.error('Migration error:', err);
+  if (!initialized) {
+    initialized = true;
+    await runSeed().catch((err) => {
+      initialized = false;
+      console.error('Initialization error:', err);
     });
   }
   next();
