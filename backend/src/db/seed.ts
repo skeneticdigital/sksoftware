@@ -62,7 +62,7 @@ export async function runSeed() {
   const existingOffice = await db('office_locations').first();
   if (!existingOffice) {
     await db('office_locations').insert({
-      name: 'SKSoftware Headquarters',
+      name: 'ITS Headquarters',
       address: '100 Tech Park Avenue, Innovation District',
       latitude: 13.0826802,
       longitude: 80.2707184,
@@ -97,7 +97,7 @@ export async function runSeed() {
   const existingCompany = await db('company_settings').first();
   if (!existingCompany) {
     await db('company_settings').insert({
-      company_name: 'SKSoftware Technologies',
+      company_name: 'ITS',
       company_address: '100 Tech Park Avenue, Innovation District',
       weekly_holidays: 'Sat,Sun',
       annual_leave_quota: 18,

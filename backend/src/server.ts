@@ -54,7 +54,7 @@ app.use(async (_req, _res, next) => {
 app.use('/uploads', express.static(UPLOADS_ROOT));
 
 app.get('/', (_req, res) => {
-  res.json({ status: 'ok', message: 'SKSoftware API Server is running', dbClient: env.DB_CLIENT });
+  res.json({ status: 'ok', message: 'ITS API Server is running', dbClient: env.DB_CLIENT });
 });
 
 app.get('/api/health', (_req, res) => {

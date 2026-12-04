@@ -215,7 +215,7 @@ router.get('/export/pdf', authenticate, requireAdmin, async (req, res) => {
   const doc = new PDFDocument({ margin: 40, size: 'A4', layout: 'landscape' });
   doc.pipe(res);
 
-  doc.fontSize(18).text(`SKSoftware — ${title}`, { align: 'left' });
+  doc.fontSize(18).text(`ITS — ${title}`, { align: 'left' });
   doc.fontSize(10).fillColor('#555555').text(`Generated on: ${new Date().toLocaleString()} | Total Records: ${rows.length}`);
   doc.moveDown(1);
 

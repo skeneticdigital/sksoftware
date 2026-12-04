@@ -15,7 +15,7 @@ const DEFAULT_EMPLOYEE_MODULES = {
 
 export const AdminSettings: React.FC = () => {
   const [settings, setSettings] = useState<any>({
-    company_name: 'SKSoftware Technologies',
+    company_name: 'ITS',
     company_address: '',
     weekly_holidays: 'Sat,Sun',
     annual_leave_quota: 18,

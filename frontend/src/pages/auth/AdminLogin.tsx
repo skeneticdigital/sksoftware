@@ -35,7 +35,7 @@ export const AdminLogin: React.FC = () => {
           </div>
           <div>
             <h1 className="text-xl font-bold text-slate-900">Admin Portal Login</h1>
-            <p className="text-xs text-slate-500">SKSoftware Enterprise Management</p>
+            <p className="text-xs text-slate-500">ITS Enterprise Management</p>
           </div>
         </div>
 

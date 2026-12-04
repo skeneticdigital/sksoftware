@@ -72,7 +72,7 @@ export const DashboardLayout: React.FC<Props> = ({ title, navItems, children }) 
               <Building2 className="w-5 h-5" />
             </div>
             <div className="whitespace-nowrap">
-              <div className="font-bold text-sm tracking-tight">SKSoftware</div>
+              <div className="font-bold text-sm tracking-tight">ITS</div>
               <div className="text-[11px] text-slate-400">
                 {user?.userType === 'admin' ? 'Admin Portal' : 'Employee Portal'}
               </div>
