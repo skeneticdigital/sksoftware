@@ -80,9 +80,9 @@ export const AdminWorkMonitoring: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex gap-2">
           {[
-            { id: 'permissions', label: 'Employee Access Control' },
+            { id: 'permissions', label: 'User Access Control' },
             { id: 'tasks', label: 'Assigned Tasks & Progress' },
-            { id: 'reports', label: 'Employee Work Reports' },
+            { id: 'reports', label: 'User Work Reports' },
           ].map((t) => (
             <button
               key={t.id}
@@ -276,9 +276,9 @@ export const AdminWorkMonitoring: React.FC = () => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label">Assign To Employee</label>
+                  <label className="label">Assign To User</label>
                   <select className="input" value={taskForm.employee_id} onChange={(e) => setTaskForm({ ...taskForm, employee_id: e.target.value })} required>
-                    <option value="">Select Employee</option>
+                    <option value="">Select User</option>
                     {empPerms.map((e) => <option key={e.id} value={e.id}>{e.employee_code} - {e.name}</option>)}
                   </select>
                 </div>

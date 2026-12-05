@@ -161,7 +161,7 @@ export const AdminAttendance: React.FC = () => {
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         {[
-          { label: 'Total Employees', value: summary.totalEmployees ?? 0, accent: 'border-t-4 border-t-indigo-500 bg-indigo-50/30', text: 'text-indigo-700' },
+          { label: 'Total Users', value: summary.totalEmployees ?? 0, accent: 'border-t-4 border-t-indigo-500 bg-indigo-50/30', text: 'text-indigo-700' },
           { label: 'Present Today', value: summary.presentToday ?? 0, accent: 'border-t-4 border-t-emerald-500 bg-emerald-50/30', text: 'text-emerald-700' },
           { label: 'Absent Today', value: summary.absentToday ?? 0, accent: 'border-t-4 border-t-rose-500 bg-rose-50/30', text: 'text-rose-700' },
           { label: 'Late Arrivals', value: summary.lateArrivals ?? 0, accent: 'border-t-4 border-t-orange-500 bg-orange-50/30', text: 'text-orange-700' },
@@ -205,7 +205,7 @@ export const AdminAttendance: React.FC = () => {
                 <DateDropdown value={filters.date} onChange={(val) => setFilters({ ...filters, date: val })} />
               </div>
               <select className="input w-56" value={filters.employee_id} onChange={(e) => setFilters({ ...filters, employee_id: e.target.value })}>
-                <option value="">All Employees</option>
+                <option value="">All Users</option>
                 {employees.map((e) => <option key={e.id} value={e.id}>{e.employee_code} - {e.name}</option>)}
               </select>
             </div>
@@ -219,8 +219,8 @@ export const AdminAttendance: React.FC = () => {
             <table className="w-full text-sm">
               <thead className="bg-gradient-to-r from-indigo-50/70 to-orange-50/50 text-left text-xs uppercase text-slate-600">
                 <tr>
-                  <th className="px-4 py-3 whitespace-nowrap">Employee ID</th>
-                  <th className="px-4 py-3 whitespace-nowrap">Employee Name</th>
+                  <th className="px-4 py-3 whitespace-nowrap">User ID</th>
+                  <th className="px-4 py-3 whitespace-nowrap">User Name</th>
                   <th className="px-4 py-3 whitespace-nowrap">Check-In</th>
                   <th className="px-4 py-3 whitespace-nowrap">Check-Out</th>
                   <th className="px-4 py-3 whitespace-nowrap">Working Hrs</th>
@@ -271,7 +271,7 @@ export const AdminAttendance: React.FC = () => {
                 <label className="label">Rule Scope</label>
                 <select className="input" value={timingForm.scope_type} onChange={(e) => setTimingForm({ ...timingForm, scope_type: e.target.value })}>
                   <option value="global">Company Global Default</option>
-                  <option value="employee">Specific Employee</option>
+                  <option value="employee">Specific User</option>
                 </select>
               </div>
               {timingForm.scope_type === 'department' && (

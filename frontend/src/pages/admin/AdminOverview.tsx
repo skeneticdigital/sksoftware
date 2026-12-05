@@ -30,11 +30,11 @@ export const AdminOverview: React.FC = () => {
 
   const c = data?.cards || {};
   const statCards = [
-    { label: 'Total Employees', value: c.totalEmployees ?? 0, icon: <Users className="w-5 h-5" />, color: 'bg-indigo-50 text-indigo-600' },
+    { label: 'Total Users', value: c.totalEmployees ?? 0, icon: <Users className="w-5 h-5" />, color: 'bg-indigo-50 text-indigo-600' },
     { label: 'Present Today', value: c.presentToday ?? 0, icon: <UserCheck className="w-5 h-5" />, color: 'bg-emerald-50 text-emerald-600' },
     { label: 'Absent Today', value: c.absentToday ?? 0, icon: <UserX className="w-5 h-5" />, color: 'bg-rose-50 text-rose-600' },
     { label: 'Currently Working', value: c.currentlyWorking ?? 0, icon: <Briefcase className="w-5 h-5" />, color: 'bg-sky-50 text-sky-600' },
-    { label: 'Late Employees', value: c.lateEmployees ?? 0, icon: <AlertTriangle className="w-5 h-5" />, color: 'bg-amber-50 text-amber-600' },
+    { label: 'Late Users', value: c.lateEmployees ?? 0, icon: <AlertTriangle className="w-5 h-5" />, color: 'bg-amber-50 text-amber-600' },
     { label: 'Active Tasks', value: c.activeTasks ?? 0, icon: <ListChecks className="w-5 h-5" />, color: 'bg-violet-50 text-violet-600' },
     { label: 'Pending Tasks', value: c.pendingTasks ?? 0, icon: <Clock className="w-5 h-5" />, color: 'bg-orange-50 text-orange-600' },
     { label: 'Completed Tasks', value: c.completedTasks ?? 0, icon: <CheckCircle2 className="w-5 h-5" />, color: 'bg-teal-50 text-teal-600' },

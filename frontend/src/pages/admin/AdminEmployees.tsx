@@ -127,7 +127,7 @@ export const AdminEmployees: React.FC = () => {
   };
 
   return (
-    <AdminShell title="Employee Management (100+ Scalable)">
+    <AdminShell title="User Management">
       {msg && (
         <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm flex justify-between">
           <span>{msg}</span>
@@ -154,20 +154,20 @@ export const AdminEmployees: React.FC = () => {
             <input type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={handleBulkUpload} />
           </label>
           <button onClick={openCreate} className="btn-primary">
-            <Plus className="w-4 h-4" /> Add Employee
+            <Plus className="w-4 h-4" /> Add User
           </button>
         </div>
       </div>
 
       <div className="card overflow-hidden">
         <div className="px-5 py-3 border-b border-slate-100 text-xs text-slate-500 font-medium">
-          Showing {employees.length} of {total} employees
+          Showing {employees.length} of {total} users
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600 uppercase">
               <tr className="bg-gradient-to-r from-indigo-50/70 to-orange-50/50">
-                <th className="px-4 py-3 whitespace-nowrap">Employee ID</th>
+                <th className="px-4 py-3 whitespace-nowrap">User ID</th>
                 <th className="px-4 py-3 whitespace-nowrap">Name & Email</th>
                 <th className="px-4 py-3 whitespace-nowrap">Designation</th>
                 <th className="px-4 py-3 whitespace-nowrap">Joined</th>
@@ -217,13 +217,13 @@ export const AdminEmployees: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-bold">{editing ? 'Edit Employee' : 'Add New Employee'}</h2>
+              <h2 className="text-lg font-bold">{editing ? 'Edit User' : 'Add New User'}</h2>
               <button onClick={() => setShowModal(false)}><X className="w-5 h-5" /></button>
             </div>
             <form onSubmit={handleSave} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label">Employee ID</label>
+                  <label className="label">User ID</label>
                   <input className="input" value={form.employee_code} onChange={(e) => setForm({ ...form, employee_code: e.target.value })} required />
                 </div>
                 <div>
@@ -270,7 +270,7 @@ export const AdminEmployees: React.FC = () => {
               </div>
               <div className="flex justify-end gap-2 pt-3">
                 <button type="button" onClick={() => setShowModal(false)} className="btn-secondary">Cancel</button>
-                <button type="submit" className="btn-primary">Save Employee</button>
+                <button type="submit" className="btn-primary">Save User</button>
               </div>
             </form>
           </div>

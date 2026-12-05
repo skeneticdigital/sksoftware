@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ToastContainer } from './components/ToastContainer';
 import { AdminLogin } from './pages/auth/AdminLogin';
 import { EmployeeLogin } from './pages/auth/EmployeeLogin';
 import { AdminOverview } from './pages/admin/AdminOverview';
@@ -33,6 +34,7 @@ const EmployeeRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 export const App: React.FC = () => {
   return (
     <AuthProvider>
+      <ToastContainer />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Navigate to="/employee/login" replace />} />

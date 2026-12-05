@@ -26,9 +26,9 @@ export const EmployeeProfile: React.FC = () => {
     <EmployeeShell title="My Profile & Security">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="card p-6">
-          <h2 className="font-bold text-slate-900 mb-4">Employee Information</h2>
+          <h2 className="font-bold text-slate-900 mb-4">User Information</h2>
           <div className="space-y-3 text-sm">
-            <div className="flex justify-between py-2 border-b"><span className="text-slate-500">Employee ID</span><span className="font-mono font-semibold">{user?.employee_code}</span></div>
+            <div className="flex justify-between py-2 border-b"><span className="text-slate-500">User ID</span><span className="font-mono font-semibold">{user?.employee_code}</span></div>
             <div className="flex justify-between py-2 border-b"><span className="text-slate-500">Full Name</span><span className="font-medium">{user?.name}</span></div>
             <div className="flex justify-between py-2 border-b"><span className="text-slate-500">Email</span><span>{user?.email}</span></div>
             <div className="flex justify-between py-2 border-b"><span className="text-slate-500">Designation</span><span>{user?.designation || '-'}</span></div>

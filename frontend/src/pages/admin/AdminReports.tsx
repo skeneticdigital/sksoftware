@@ -9,7 +9,7 @@ const REPORT_TYPES = [
   { value: 'daily', label: 'Daily Attendance Report' },
   { value: 'weekly', label: 'Weekly Attendance Report' },
   { value: 'monthly', label: 'Monthly Attendance Report' },
-  { value: 'employee', label: 'Employee Attendance Report' },
+  { value: 'employee', label: 'User Attendance Report' },
   { value: 'late_arrival', label: 'Late Arrival Report' },
   { value: 'working_hours', label: 'Working Hours Report' },
   { value: 'task_performance', label: 'Task Performance Report' },

@@ -66,20 +66,39 @@ export const DashboardLayout: React.FC<Props> = ({ title, navItems, children }) 
           mobileOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'
         } ${sidebarOpen ? 'lg:w-64' : 'lg:w-20'}`}
       >
-        <div className={`h-16 flex items-center border-b border-slate-800 shrink-0 ${sidebarOpen ? 'px-5 justify-between' : 'px-3 justify-center'}`}>
+        <div className={`h-16 flex items-center border-b border-slate-800 shrink-0 ${sidebarOpen ? 'px-4 justify-between' : 'px-2 justify-center'}`}>
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shrink-0">
-              <Building2 className="w-5 h-5" />
-            </div>
-            {sidebarOpen && (
-              <div className="whitespace-nowrap">
-                <div className="font-bold text-sm tracking-tight">ITS</div>
-                <div className="text-[11px] text-slate-400">
-                  {user?.userType === 'admin' ? 'Admin Portal' : 'Employee Portal'}
+            {sidebarOpen ? (
+              <>
+                <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shrink-0">
+                  <Building2 className="w-5 h-5" />
                 </div>
-              </div>
+                <div className="whitespace-nowrap">
+                  <div className="font-bold text-sm tracking-tight">ITS</div>
+                  <div className="text-[11px] text-slate-400">
+                    {user?.userType === 'admin' ? 'Admin Portal' : 'User Portal'}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <button
+                onClick={toggleSidebar}
+                title="Expand Side Panel"
+                className="hidden lg:inline-flex p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition"
+              >
+                <PanelLeftOpen className="w-5 h-5" />
+              </button>
             )}
           </div>
+          {sidebarOpen && (
+            <button
+              onClick={toggleSidebar}
+              title="Collapse Side Panel"
+              className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          )}
           <button className="lg:hidden text-slate-400 hover:text-white" onClick={() => setMobileOpen(false)}>
             <X className="w-5 h-5" />
           </button>
@@ -145,20 +164,13 @@ export const DashboardLayout: React.FC<Props> = ({ title, navItems, children }) 
             >
               <Menu className="w-5 h-5" />
             </button>
-            <button
-              className="hidden lg:inline-flex p-2 rounded-lg hover:bg-slate-100 text-slate-600"
-              onClick={toggleSidebar}
-              title={sidebarOpen ? 'Collapse Side Panel' : 'Expand Side Panel'}
-            >
-              {sidebarOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeftOpen className="w-5 h-5" />}
-            </button>
             <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
           </div>
 
           <div className="flex items-center gap-4">
             <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
               <ShieldCheck className="w-3.5 h-3.5" />
-              {user?.userType === 'admin' ? 'Administrator' : user?.employee_code || 'Employee'}
+              {user?.userType === 'admin' ? 'Administrator' : user?.employee_code || 'User'}
             </span>
 
             {/* Notifications */}

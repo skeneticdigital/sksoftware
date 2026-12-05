@@ -23,7 +23,7 @@ export const EmployeeDashboard: React.FC = () => {
   const streak = todayAtt?.streak || { currentStreak: 0, longestStreak: 0, checkedInToday: false };
 
   return (
-    <EmployeeShell title={`Welcome, ${user?.name || 'Employee'}`}>
+    <EmployeeShell title={`Welcome, ${user?.name || 'User'}`}>
       {/* Snapchat-style Daily Streak Banner */}
       <div className="card p-5 mb-6 bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 text-white border-0 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">

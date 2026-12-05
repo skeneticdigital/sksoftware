@@ -56,7 +56,7 @@ export const AdminVideos: React.FC = () => {
         </div>
         <div className="card p-4 border-t-4 border-t-emerald-500 bg-emerald-50/30 flex items-center justify-between">
           <div>
-            <div className="text-xs font-medium text-slate-500">Tracked Employees</div>
+            <div className="text-xs font-medium text-slate-500">Tracked Users</div>
             <div className="text-2xl font-bold text-emerald-700 mt-1">{data.employeeSummary.length}</div>
           </div>
           <Users className="w-7 h-7 text-emerald-500" />
@@ -108,11 +108,11 @@ export const AdminVideos: React.FC = () => {
       </div>
 
       <div className="card overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-100 font-semibold text-sm">Employee Video Completion Progress</div>
+        <div className="px-5 py-3 border-b border-slate-100 font-semibold text-sm">User Video Completion Progress</div>
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-600">
             <tr>
-              <th className="px-4 py-3">Employee</th>
+              <th className="px-4 py-3">User</th>
               <th className="px-4 py-3">Completed Videos</th>
               <th className="px-4 py-3">Watched / Total Time</th>
             </tr>

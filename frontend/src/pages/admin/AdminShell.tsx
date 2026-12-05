@@ -12,7 +12,7 @@ import { DashboardLayout, NavItem } from '../../components/DashboardLayout';
 
 const adminNav: NavItem[] = [
   { label: 'Overview', path: '/admin/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-  { label: 'Employees', path: '/admin/employees', icon: <Users className="w-4 h-4" /> },
+  { label: 'Users', path: '/admin/employees', icon: <Users className="w-4 h-4" /> },
   { label: 'Attendance & GPS', path: '/admin/attendance', icon: <Clock className="w-4 h-4" /> },
   { label: 'Work Monitoring', path: '/admin/monitoring', icon: <ClipboardCheck className="w-4 h-4" /> },
   { label: 'Training Videos', path: '/admin/videos', icon: <Video className="w-4 h-4" /> },

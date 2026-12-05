@@ -115,7 +115,7 @@ export const AdminSettings: React.FC = () => {
               </div>
             </div>
             <div className="pt-3 border-t border-slate-100">
-              <label className="label text-orange-600">Employee Dashboard Visibility (Select sections to show)</label>
+              <label className="label text-orange-600">User Dashboard Visibility (Select sections to show)</label>
               <div className="grid grid-cols-2 gap-2.5 mt-2 p-3 rounded-xl bg-orange-50/50 border border-orange-100">
                 {[
                   { key: 'dashboard', label: 'Dashboard Overview' },

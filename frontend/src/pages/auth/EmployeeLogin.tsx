@@ -34,8 +34,8 @@ export const EmployeeLogin: React.FC = () => {
             <UserCheck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Employee Portal</h1>
-            <p className="text-xs text-slate-500">Attendance, Tasks & Examinations</p>
+            <h1 className="text-xl font-bold text-slate-900">User Portal</h1>
+            <p className="text-xs text-slate-500">Attendance, Tasks & Training Videos</p>
           </div>
         </div>
 
@@ -72,7 +72,7 @@ export const EmployeeLogin: React.FC = () => {
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary w-full py-2.5 bg-emerald-600 hover:bg-emerald-700">
-            {loading ? 'Signing in...' : 'Sign In to Employee Dashboard'}
+            {loading ? 'Signing in...' : 'Sign In to User Dashboard'}
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
