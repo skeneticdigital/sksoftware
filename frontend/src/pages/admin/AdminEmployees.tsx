@@ -46,7 +46,7 @@ export const AdminEmployees: React.FC = () => {
   const openCreate = () => {
     setEditing(null);
     setForm({
-      employee_code: `EMP${String(total + 1).padStart(3, '0')}`,
+      employee_code: `USER${String(total + 1).padStart(3, '0')}`,
       name: '',
       email: '',
       password: '',

@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import { UPLOADS_ROOT } from './config/upload.js';
+import db from './config/db.js';
 import { runMigrations } from './db/migrate.js';
 import { runSeed } from './db/seed.js';
 import authRoutes from './routes/auth.js';
@@ -44,10 +45,16 @@ let initialized = false;
 app.use(async (_req, _res, next) => {
   if (!initialized) {
     initialized = true;
-    await runSeed().catch((err) => {
+    try {
+      // Fast path: if admins table already exists, skip full migration/seed on cold start
+      const hasAdmins = await db.schema.hasTable('admins');
+      if (!hasAdmins) {
+        await runSeed();
+      }
+    } catch (err) {
       initialized = false;
       console.error('Initialization error:', err);
-    });
+    }
   }
   next();
 });

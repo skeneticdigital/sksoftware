@@ -113,16 +113,11 @@ export async function runSeed() {
   if (Number(existingEmpCount?.c || 0) === 0) {
     const empPasswordHash = await bcrypt.hash('Employee@123', 10);
     const sampleEmployees = [
-      { code: 'EMP001', name: 'Aarav Sharma', email: 'emp001@sksoftware.com', deptCode: 'ENG', designation: 'Senior Software Engineer', phone: '+91-9876543210', workMon: true, taskMon: true },
-      { code: 'EMP002', name: 'Priya Nair', email: 'emp002@sksoftware.com', deptCode: 'ENG', designation: 'Full Stack Developer', phone: '+91-9876543211', workMon: false, taskMon: false },
-      { code: 'EMP003', name: 'Rohan Verma', email: 'emp003@sksoftware.com', deptCode: 'PRD', designation: 'UI/UX Designer', phone: '+91-9876543212', workMon: true, taskMon: false },
-      { code: 'EMP004', name: 'Ananya Iyer', email: 'emp004@sksoftware.com', deptCode: 'QA', designation: 'QA Automation Lead', phone: '+91-9876543213', workMon: false, taskMon: true },
-      { code: 'EMP005', name: 'Vikram Patel', email: 'emp005@sksoftware.com', deptCode: 'HR', designation: 'HR Specialist', phone: '+91-9876543214', workMon: false, taskMon: false },
-      { code: 'EMP006', name: 'Meera Krishnan', email: 'emp006@sksoftware.com', deptCode: 'ENG', designation: 'Backend Engineer', phone: '+91-9876543215', workMon: true, taskMon: true },
-      { code: 'EMP007', name: 'Karthik Reddy', email: 'emp007@sksoftware.com', deptCode: 'OPS', designation: 'Operations Analyst', phone: '+91-9876543216', workMon: false, taskMon: false },
-      { code: 'EMP008', name: 'Sneha Gupta', email: 'emp008@sksoftware.com', deptCode: 'PRD', designation: 'Product Manager', phone: '+91-9876543217', workMon: true, taskMon: true },
-      { code: 'EMP009', name: 'Arjun Menon', email: 'emp009@sksoftware.com', deptCode: 'QA', designation: 'Test Engineer', phone: '+91-9876543218', workMon: false, taskMon: false },
-      { code: 'EMP010', name: 'Divya Joshi', email: 'emp010@sksoftware.com', deptCode: 'ENG', designation: 'Frontend Engineer', phone: '+91-9876543219', workMon: false, taskMon: false },
+      { code: 'USER001', name: 'Aarav Sharma', email: 'user001@sksoftware.com', deptCode: 'ENG', designation: 'Senior Software Engineer', phone: '+91-9876543210', workMon: true, taskMon: true },
+      { code: 'USER002', name: 'Priya Nair', email: 'user002@sksoftware.com', deptCode: 'ENG', designation: 'Full Stack Developer', phone: '+91-9876543211', workMon: false, taskMon: false },
+      { code: 'USER003', name: 'Rohan Verma', email: 'user003@sksoftware.com', deptCode: 'PRD', designation: 'UI/UX Designer', phone: '+91-9876543212', workMon: true, taskMon: false },
+      { code: 'USER004', name: 'Ananya Iyer', email: 'user004@sksoftware.com', deptCode: 'QA', designation: 'QA Automation Lead', phone: '+91-9876543213', workMon: false, taskMon: true },
+      { code: 'USER005', name: 'Vikram Patel', email: 'user005@sksoftware.com', deptCode: 'HR', designation: 'HR Specialist', phone: '+91-9876543214', workMon: false, taskMon: false },
     ];
 
     for (const emp of sampleEmployees) {
