@@ -116,9 +116,14 @@ export const EmployeeAttendance: React.FC = () => {
                 Allowed Window: <strong>{settings?.first_checkin_time?.slice(0, 5)} – {settings?.last_checkin_time?.slice(0, 5)}</strong> (Server Time)
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
-              <MapPin className="w-3.5 h-3.5" /> GPS Geofence {settings?.require_gps ? 'Active' : 'Optional'}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm">
+                🔥 {todayData?.streak?.currentStreak ?? 0} Day Streak
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
+                <MapPin className="w-3.5 h-3.5" /> GPS Geofence {settings?.require_gps ? 'Active' : 'Optional'}
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5">

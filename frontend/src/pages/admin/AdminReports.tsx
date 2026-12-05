@@ -13,7 +13,6 @@ const REPORT_TYPES = [
   { value: 'late_arrival', label: 'Late Arrival Report' },
   { value: 'working_hours', label: 'Working Hours Report' },
   { value: 'task_performance', label: 'Task Performance Report' },
-  { value: 'test_performance', label: 'Test Performance Report' },
 ];
 
 export const AdminReports: React.FC = () => {

@@ -7,9 +7,9 @@ import { PasswordInput } from '../../components/PasswordInput';
 const DEFAULT_EMPLOYEE_MODULES = {
   dashboard: true,
   attendance: true,
+  videos: true,
   tasks: true,
   work_monitoring: true,
-  tests: true,
   profile: true,
 };
 
@@ -120,9 +120,9 @@ export const AdminSettings: React.FC = () => {
                 {[
                   { key: 'dashboard', label: 'Dashboard Overview' },
                   { key: 'attendance', label: 'My Attendance (GPS)' },
+                  { key: 'videos', label: 'Training Videos' },
                   { key: 'tasks', label: 'My Tasks' },
                   { key: 'work_monitoring', label: 'Work Monitoring' },
-                  { key: 'tests', label: 'My Tests & Results' },
                   { key: 'profile', label: 'My Profile & Password' },
                 ].map((m) => (
                   <label key={m.key} className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">

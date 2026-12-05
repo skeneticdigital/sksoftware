@@ -66,6 +66,69 @@ router.get('/server-time', authenticate, (_req, res) => {
   });
 });
 
+async function calculateEmployeeStreak(employeeId: number): Promise<{ currentStreak: number; longestStreak: number; checkedInToday: boolean }> {
+  const rows = await db('attendance_records')
+    .where({ employee_id: employeeId })
+    .whereIn('attendance_status', ['present', 'late', 'half_day'])
+    .select('attendance_date')
+    .orderBy('attendance_date', 'desc');
+
+  const uniqueDates = [...new Set(rows.map((r) => String(r.attendance_date).slice(0, 10)))];
+  if (uniqueDates.length === 0) return { currentStreak: 0, longestStreak: 0, checkedInToday: false };
+
+  const today = getTodayDateString();
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = getTodayDateString(yesterdayDate);
+
+  const dateSet = new Set(uniqueDates);
+  const checkedInToday = dateSet.has(today);
+
+  // Current streak: count backwards from today (or yesterday if not yet checked in today)
+  let currentStreak = 0;
+  const cursor = new Date();
+  if (!checkedInToday) {
+    if (!dateSet.has(yesterday)) {
+      currentStreak = 0;
+    } else {
+      cursor.setDate(cursor.getDate() - 1);
+      while (dateSet.has(getTodayDateString(cursor))) {
+        currentStreak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+    }
+  } else {
+    while (dateSet.has(getTodayDateString(cursor))) {
+      currentStreak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+  }
+
+  // Longest streak
+  const sortedAsc = [...uniqueDates].sort();
+  let longestStreak = 1;
+  let run = 1;
+  for (let i = 1; i < sortedAsc.length; i++) {
+    const prev = new Date(sortedAsc[i - 1] + 'T00:00:00');
+    const curr = new Date(sortedAsc[i] + 'T00:00:00');
+    const diffDays = Math.round((curr.getTime() - prev.getTime()) / 86400000);
+    if (diffDays === 1) {
+      run++;
+      if (run > longestStreak) longestStreak = run;
+    } else {
+      run = 1;
+    }
+  }
+
+  return { currentStreak, longestStreak, checkedInToday };
+}
+
+// Employee: Daily Streak
+router.get('/my-streak', authenticate, requireEmployee, async (req, res) => {
+  const streak = await calculateEmployeeStreak(req.user!.id);
+  res.json(streak);
+});
+
 // Employee: Today's attendance & effective policy
 router.get('/my-today', authenticate, requireEmployee, async (req, res) => {
   const now = new Date();
@@ -75,6 +138,7 @@ router.get('/my-today', authenticate, requireEmployee, async (req, res) => {
     .first();
   const settings = await resolveAttendanceSettings(req.user!.id);
   const offices = await db('office_locations').where({ is_active: true }).orderBy('is_primary', 'desc');
+  const streak = await calculateEmployeeStreak(req.user!.id);
 
   res.json({
     serverTime: now.toISOString(),
@@ -82,6 +146,7 @@ router.get('/my-today', authenticate, requireEmployee, async (req, res) => {
     record: record || null,
     settings,
     offices,
+    streak,
   });
 });
 
