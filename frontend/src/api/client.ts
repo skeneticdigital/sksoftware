@@ -3,12 +3,20 @@ import { showToast } from '../components/ToastContainer';
 
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
+export function isAdminPath() {
+  return window.location.pathname.startsWith('/admin');
+}
+
+export function getActiveToken() {
+  return localStorage.getItem(isAdminPath() ? 'sk_admin_token' : 'sk_user_token');
+}
+
 const api = axios.create({
   baseURL: `${API_BASE}/api`,
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('sk_token');
+  const token = getActiveToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -26,8 +34,13 @@ api.interceptors.response.use(
   },
   (err) => {
     if (err.response?.status === 401 && !window.location.pathname.includes('/login')) {
-      localStorage.removeItem('sk_token');
-      localStorage.removeItem('sk_user');
+      if (isAdminPath()) {
+        localStorage.removeItem('sk_admin_token');
+        localStorage.removeItem('sk_admin_user');
+      } else {
+        localStorage.removeItem('sk_user_token');
+        localStorage.removeItem('sk_user_profile');
+      }
     }
     const method = (err.config?.method || 'get').toLowerCase();
     if (['post', 'put', 'delete'].includes(method)) {

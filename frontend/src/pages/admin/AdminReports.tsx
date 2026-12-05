@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
-import api, { API_BASE } from '../../api/client';
+import api, { API_BASE, getActiveToken } from '../../api/client';
 import { AdminShell } from './AdminShell';
 import { DateDropdown } from '../../components/DateTimeDropdowns';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -31,7 +31,7 @@ export const AdminReports: React.FC = () => {
   }, [type, from, to]);
 
   const exportFile = (fmt: 'excel' | 'pdf') => {
-    const token = localStorage.getItem('sk_token');
+    const token = getActiveToken();
     const qs = new URLSearchParams({ type, ...(from && { from }), ...(to && { to }) }).toString();
     fetch(`${API_BASE}/api/reports/export/${fmt}?${qs}`, {
       headers: { Authorization: `Bearer ${token}` },

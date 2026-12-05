@@ -62,10 +62,10 @@ export async function runSeed() {
   const existingOffice = await db('office_locations').first();
   if (!existingOffice) {
     await db('office_locations').insert({
-      name: 'ITS Headquarters',
-      address: '100 Tech Park Avenue, Innovation District',
-      latitude: 13.0826802,
-      longitude: 80.2707184,
+      name: 'Skenetic Digital',
+      address: '137/24 Bhagavathi Bhavanam, SBI Opposite, Srivilliputtur - 626125.',
+      latitude: 9.5081393,
+      longitude: 77.6328181,
       radius_meters: 150,
       is_primary: true,
       is_active: true,

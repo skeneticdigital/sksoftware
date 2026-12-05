@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MapPin, Clock, Download, Check, X, Plus } from 'lucide-react';
-import api, { API_BASE } from '../../api/client';
+import api, { API_BASE, getActiveToken } from '../../api/client';
 import { AdminShell } from './AdminShell';
 import { DateDropdown, TimeDropdown } from '../../components/DateTimeDropdowns';
 
@@ -134,7 +134,7 @@ export const AdminAttendance: React.FC = () => {
   };
 
   const downloadExport = (fmt: 'excel' | 'pdf') => {
-    const token = localStorage.getItem('sk_token');
+    const token = getActiveToken();
     const qs = new URLSearchParams({ type: 'daily', from: filters.date, to: filters.date }).toString();
     fetch(`${API_BASE}/api/reports/export/${fmt}?${qs}`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -383,6 +383,20 @@ export const AdminAttendance: React.FC = () => {
             <div>
               <label className="label">Office Address</label>
               <input className="input" value={officeForm.address} onChange={(e) => setOfficeForm({ ...officeForm, address: e.target.value })} required />
+            </div>
+            <div>
+              <label className="label">Paste Google Maps Link or Coordinates (Optional Quick Set)</label>
+              <input
+                className="input"
+                placeholder="Paste Google Maps URL or e.g. 9.5081393, 77.6328181"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const match = val.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+                  if (match) {
+                    setOfficeForm((f) => ({ ...f, latitude: match[1], longitude: match[2] }));
+                  }
+                }}
+              />
             </div>
             <div className="grid grid-cols-3 gap-3">
               <div>

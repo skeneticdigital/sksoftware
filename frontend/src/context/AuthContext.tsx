@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import api from '../api/client';
+import api, { isAdminPath } from '../api/client';
 
 export interface UserPermissions {
   work_monitoring_enabled: boolean;
@@ -33,15 +33,19 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function getStoredUser(): AuthUser | null {
+  const key = isAdminPath() ? 'sk_admin_user' : 'sk_user_profile';
+  const raw = localStorage.getItem(key);
+  return raw ? JSON.parse(raw) : null;
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    const raw = localStorage.getItem('sk_user');
-    return raw ? JSON.parse(raw) : null;
-  });
+  const [user, setUser] = useState<AuthUser | null>(getStoredUser);
   const [loading, setLoading] = useState(true);
 
   const refreshUser = async () => {
-    const token = localStorage.getItem('sk_token');
+    const adminMode = isAdminPath();
+    const token = localStorage.getItem(adminMode ? 'sk_admin_token' : 'sk_user_token');
     if (!token) {
       setUser(null);
       setLoading(false);
@@ -50,10 +54,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { data } = await api.get('/auth/me');
       setUser(data.user);
-      localStorage.setItem('sk_user', JSON.stringify(data.user));
+      localStorage.setItem(adminMode ? 'sk_admin_user' : 'sk_user_profile', JSON.stringify(data.user));
     } catch {
-      localStorage.removeItem('sk_token');
-      localStorage.removeItem('sk_user');
+      if (adminMode) {
+        localStorage.removeItem('sk_admin_token');
+        localStorage.removeItem('sk_admin_user');
+      } else {
+        localStorage.removeItem('sk_user_token');
+        localStorage.removeItem('sk_user_profile');
+      }
       setUser(null);
     } finally {
       setLoading(false);
@@ -66,21 +75,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginAdmin = async (email: string, password: string) => {
     const { data } = await api.post('/auth/admin/login', { email, password });
-    localStorage.setItem('sk_token', data.token);
-    localStorage.setItem('sk_user', JSON.stringify(data.user));
+    localStorage.setItem('sk_admin_token', data.token);
+    localStorage.setItem('sk_admin_user', JSON.stringify(data.user));
     setUser(data.user);
   };
 
   const loginEmployee = async (email: string, password: string) => {
     const { data } = await api.post('/auth/employee/login', { email, password });
-    localStorage.setItem('sk_token', data.token);
-    localStorage.setItem('sk_user', JSON.stringify(data.user));
+    localStorage.setItem('sk_user_token', data.token);
+    localStorage.setItem('sk_user_profile', JSON.stringify(data.user));
     setUser(data.user);
   };
 
   const logout = () => {
-    localStorage.removeItem('sk_token');
-    localStorage.removeItem('sk_user');
+    if (isAdminPath()) {
+      localStorage.removeItem('sk_admin_token');
+      localStorage.removeItem('sk_admin_user');
+    } else {
+      localStorage.removeItem('sk_user_token');
+      localStorage.removeItem('sk_user_profile');
+    }
     setUser(null);
   };
 
