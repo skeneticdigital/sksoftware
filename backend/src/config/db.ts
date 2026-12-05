@@ -18,9 +18,10 @@ if (env.DB_CLIENT === 'mysql') {
       user: env.DB_USER,
       password: env.DB_PASSWORD,
       database: env.DB_NAME,
-      ...(env.DB_SSL ? { ssl: { rejectUnauthorized: true } } : {}),
+      connectTimeout: 15000,
+      ...(env.DB_SSL ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {}),
     },
-    pool: { min: 2, max: 10 },
+    pool: { min: 1, max: 10 },
   };
 } else {
   const dbPath = process.env.VERCEL

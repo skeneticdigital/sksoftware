@@ -13,6 +13,7 @@ export function getActiveToken() {
 
 const api = axios.create({
   baseURL: `${API_BASE}/api`,
+  timeout: 30000,
 });
 
 api.interceptors.request.use((config) => {

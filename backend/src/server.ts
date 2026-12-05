@@ -26,7 +26,7 @@ const app = express();
 app.use(helmetMiddleware({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
   cors({
-    origin: process.env.VERCEL && !process.env.CORS_ORIGIN ? true : env.CORS_ORIGIN,
+    origin: true,
     credentials: true,
   })
 );
@@ -87,9 +87,13 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 async function bootstrap() {
-  await runMigrations();
+  const hasAdmins = await db.schema.hasTable('admins');
+  if (!hasAdmins) {
+    await runSeed();
+  }
+  initialized = true;
   app.listen(env.PORT, () => {
-    console.log(`SKSoftware API Server running on http://localhost:${env.PORT} (${env.DB_CLIENT})`);
+    console.log(`ITS API Server running on http://localhost:${env.PORT} (${env.DB_CLIENT})`);
   });
 }
 
