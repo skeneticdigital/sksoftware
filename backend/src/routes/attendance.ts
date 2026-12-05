@@ -6,11 +6,33 @@ import { createNotification, logAudit } from '../services/audit.js';
 
 const router = Router();
 
+const APP_TIMEZONE = process.env.APP_TIMEZONE || 'Asia/Kolkata';
+
+function getZonedParts(date = new Date()) {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: APP_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(date).map((p) => [p.type, p.value]));
+  return {
+    year: parts.year,
+    month: parts.month,
+    day: parts.day,
+    hour: Number(parts.hour === '24' ? '0' : parts.hour),
+    minute: Number(parts.minute),
+    second: Number(parts.second),
+  };
+}
+
 function getTodayDateString(date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  const p = getZonedParts(date);
+  return `${p.year}-${p.month}-${p.day}`;
 }
 
 function timeStringToMinutes(t: string): number {
@@ -19,7 +41,8 @@ function timeStringToMinutes(t: string): number {
 }
 
 function dateToMinutesOfDay(date: Date): number {
-  return date.getHours() * 60 + date.getMinutes();
+  const p = getZonedParts(date);
+  return p.hour * 60 + p.minute;
 }
 
 async function resolveAttendanceSettings(employeeId: number) {
