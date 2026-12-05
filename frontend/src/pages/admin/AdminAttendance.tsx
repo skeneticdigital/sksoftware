@@ -398,25 +398,47 @@ export const AdminAttendance: React.FC = () => {
                 <input type="number" className="input" value={officeForm.radius_meters} onChange={(e) => setOfficeForm({ ...officeForm, radius_meters: Number(e.target.value) })} required />
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button type="submit" className="btn-primary">Save Office Geofence</button>
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-secondary border-orange-300 text-orange-700 hover:bg-orange-50"
                 onClick={() => {
-                  navigator.geolocation?.getCurrentPosition((pos) => {
-                    setOfficeForm((f) => ({
-                      ...f,
-                      latitude: pos.coords.latitude.toFixed(7),
-                      longitude: pos.coords.longitude.toFixed(7),
-                    }));
-                  });
+                  if (!navigator.geolocation) {
+                    alert('Geolocation is not supported by your browser.');
+                    return;
+                  }
+                  navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                      setOfficeForm((f) => ({
+                        ...f,
+                        latitude: pos.coords.latitude.toFixed(7),
+                        longitude: pos.coords.longitude.toFixed(7),
+                      }));
+                      setMsg(`GPS captured (${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}). Click "Save Office Geofence" to apply!`);
+                    },
+                    (err) => alert(err.message || 'Could not capture GPS. Please allow location permission.'),
+                    { enableHighAccuracy: true, timeout: 15000 }
+                  );
                 }}
               >
-                <Plus className="w-4 h-4" /> Use My Current Coordinates
+                <MapPin className="w-4 h-4" /> Capture My Current Office GPS
               </button>
             </div>
           </form>
+
+          {officeForm.latitude && officeForm.longitude && (
+            <div className="mt-5 pt-5 border-t border-slate-100">
+              <div className="text-xs font-semibold uppercase text-slate-500 mb-2">
+                Live Office Pin Preview ({officeForm.latitude}, {officeForm.longitude} · Radius: {officeForm.radius_meters}m)
+              </div>
+              <iframe
+                title="Office GPS Map"
+                className="w-full h-56 rounded-xl border border-slate-200"
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(officeForm.longitude) - 0.005},${Number(officeForm.latitude) - 0.005},${Number(officeForm.longitude) + 0.005},${Number(officeForm.latitude) + 0.005}&layer=mapnik&marker=${officeForm.latitude},${officeForm.longitude}`}
+              />
+            </div>
+          )}
         </div>
       )}
 

@@ -10,6 +10,41 @@ export const EmployeeAttendance: React.FC = () => {
   const [loadingAction, setLoadingAction] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [corrForm, setCorrForm] = useState({ attendance_date: new Date().toISOString().slice(0, 10), reason: '' });
+  const [liveGps, setLiveGps] = useState<{ lat: number; lng: number; accuracy: number; distance: number | null; error?: string } | null>(null);
+
+  const calcDist = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    const R = 6371000;
+    const toRad = (d: number) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  };
+
+  const detectLiveGps = (officesList?: any[]) => {
+    if (!navigator.geolocation) {
+      setLiveGps({ lat: 0, lng: 0, accuracy: 0, distance: null, error: 'GPS not supported in this browser' });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const office = (officesList || todayData?.offices || [])[0];
+        const dist = office
+          ? calcDist(pos.coords.latitude, pos.coords.longitude, Number(office.latitude), Number(office.longitude))
+          : null;
+        setLiveGps({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: Math.round(pos.coords.accuracy),
+          distance: dist,
+        });
+      },
+      (err) => {
+        setLiveGps({ lat: 0, lng: 0, accuracy: 0, distance: null, error: err.message || 'GPS permission denied' });
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  };
 
   const loadAll = async () => {
     const [tRes, hRes] = await Promise.all([
@@ -18,6 +53,7 @@ export const EmployeeAttendance: React.FC = () => {
     ]);
     setTodayData(tRes.data);
     setHistory(hRes.data.records || []);
+    detectLiveGps(tRes.data.offices);
   };
 
   useEffect(() => {
@@ -124,6 +160,36 @@ export const EmployeeAttendance: React.FC = () => {
                 <MapPin className="w-3.5 h-3.5" /> GPS Geofence {settings?.require_gps ? 'Active' : 'Optional'}
               </span>
             </div>
+          </div>
+
+          {/* Live GPS Connection Status */}
+          <div className="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <MapPin className={`w-4 h-4 ${liveGps?.error ? 'text-rose-500' : 'text-emerald-600'}`} />
+              {liveGps?.error ? (
+                <span className="text-rose-600 font-medium">GPS Error: {liveGps.error}</span>
+              ) : liveGps ? (
+                <span className="text-slate-700">
+                  <strong>GPS Connected</strong> ({liveGps.lat.toFixed(5)}, {liveGps.lng.toFixed(5)}) ·{' '}
+                  {liveGps.distance !== null && todayData?.offices?.[0] ? (
+                    liveGps.distance <= Number(todayData.offices[0].radius_meters || 150) ? (
+                      <span className="text-emerald-700 font-semibold">
+                        Inside {todayData.offices[0].name} ({liveGps.distance}m away)
+                      </span>
+                    ) : (
+                      <span className="text-rose-600 font-semibold">
+                        {liveGps.distance >= 1000 ? `${(liveGps.distance / 1000).toFixed(1)} km` : `${liveGps.distance}m`} from {todayData.offices[0].name} (Allowed: {todayData.offices[0].radius_meters}m)
+                      </span>
+                    )
+                  ) : null}
+                </span>
+              ) : (
+                <span className="text-slate-500">Detecting live GPS location...</span>
+              )}
+            </div>
+            <button type="button" onClick={() => detectLiveGps()} className="text-indigo-600 font-semibold hover:underline">
+              Refresh GPS
+            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-5">
