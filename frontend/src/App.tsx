@@ -24,10 +24,10 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <>{children}</>;
 };
 
-const EmployeeRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const UserRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <div className="p-10 text-center text-slate-500">Loading...</div>;
-  if (!user || user.userType !== 'employee') return <Navigate to="/employee/login" replace />;
+  if (!user || user.userType !== 'employee') return <Navigate to="/user/login" replace />;
   return <>{children}</>;
 };
 
@@ -37,28 +37,32 @@ export const App: React.FC = () => {
       <ToastContainer />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/employee/login" replace />} />
+          <Route path="/" element={<Navigate to="/user/login" replace />} />
           <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/employee/login" element={<EmployeeLogin />} />
+          <Route path="/user/login" element={<EmployeeLogin />} />
+          <Route path="/employee/login" element={<Navigate to="/user/login" replace />} />
 
           {/* Admin Protected Routes */}
           <Route path="/admin/dashboard" element={<AdminRoute><AdminOverview /></AdminRoute>} />
-          <Route path="/admin/employees" element={<AdminRoute><AdminEmployees /></AdminRoute>} />
+          <Route path="/admin/users" element={<AdminRoute><AdminEmployees /></AdminRoute>} />
+          <Route path="/admin/employees" element={<Navigate to="/admin/users" replace />} />
           <Route path="/admin/attendance" element={<AdminRoute><AdminAttendance /></AdminRoute>} />
           <Route path="/admin/monitoring" element={<AdminRoute><AdminWorkMonitoring /></AdminRoute>} />
           <Route path="/admin/videos" element={<AdminRoute><AdminVideos /></AdminRoute>} />
           <Route path="/admin/reports" element={<AdminRoute><AdminReports /></AdminRoute>} />
           <Route path="/admin/settings" element={<AdminRoute><AdminSettings /></AdminRoute>} />
 
-          {/* Employee Protected Routes */}
-          <Route path="/employee/dashboard" element={<EmployeeRoute><EmployeeDashboard /></EmployeeRoute>} />
-          <Route path="/employee/attendance" element={<EmployeeRoute><EmployeeAttendance /></EmployeeRoute>} />
-          <Route path="/employee/videos" element={<EmployeeRoute><EmployeeVideos /></EmployeeRoute>} />
-          <Route path="/employee/tasks" element={<EmployeeRoute><EmployeeTasks title="My Assigned Tasks" /></EmployeeRoute>} />
-          <Route path="/employee/work-monitoring" element={<EmployeeRoute><EmployeeTasks title="Work Monitoring" /></EmployeeRoute>} />
-          <Route path="/employee/profile" element={<EmployeeRoute><EmployeeProfile /></EmployeeRoute>} />
+          {/* User Protected Routes */}
+          <Route path="/user/dashboard" element={<UserRoute><EmployeeDashboard /></UserRoute>} />
+          <Route path="/user/attendance" element={<UserRoute><EmployeeAttendance /></UserRoute>} />
+          <Route path="/user/videos" element={<UserRoute><EmployeeVideos /></UserRoute>} />
+          <Route path="/user/tasks" element={<UserRoute><EmployeeTasks title="My Assigned Tasks" /></UserRoute>} />
+          <Route path="/user/work-monitoring" element={<UserRoute><EmployeeTasks title="Work Monitoring" /></UserRoute>} />
+          <Route path="/user/profile" element={<UserRoute><EmployeeProfile /></UserRoute>} />
 
-          <Route path="*" element={<Navigate to="/employee/login" replace />} />
+          {/* Legacy redirects */}
+          <Route path="/employee/dashboard" element={<Navigate to="/user/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/user/login" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

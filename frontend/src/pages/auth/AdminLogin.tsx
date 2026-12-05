@@ -79,7 +79,7 @@ export const AdminLogin: React.FC = () => {
 
         <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span>Are you a user?</span>
-          <Link to="/employee/login" className="text-indigo-600 font-semibold hover:underline">
+          <Link to="/user/login" className="text-indigo-600 font-semibold hover:underline">
             User Login →
           </Link>
         </div>

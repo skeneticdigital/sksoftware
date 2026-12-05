@@ -20,8 +20,19 @@ export const DashboardLayout: React.FC<Props> = ({ title, navItems, children }) 
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
+    const saved = localStorage.getItem('its_sidebar_open');
+    return saved === null ? true : saved === 'true';
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const toggleSidebar = () => {
+    setSidebarOpen((prev) => {
+      const next = !prev;
+      localStorage.setItem('its_sidebar_open', String(next));
+      return next;
+    });
+  };
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -48,7 +59,7 @@ export const DashboardLayout: React.FC<Props> = ({ title, navItems, children }) 
   };
 
   const handleLogout = () => {
-    const target = user?.userType === 'admin' ? '/admin/login' : '/employee/login';
+    const target = user?.userType === 'admin' ? '/admin/login' : '/user/login';
     logout();
     navigate(target);
   };

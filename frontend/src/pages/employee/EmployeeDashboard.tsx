@@ -43,7 +43,7 @@ export const EmployeeDashboard: React.FC = () => {
             </div>
           </div>
         </div>
-        <Link to="/employee/attendance" className="px-4 py-2 rounded-xl bg-white text-orange-600 font-semibold text-xs hover:bg-orange-50 transition shadow-sm">
+        <Link to="/user/attendance" className="px-4 py-2 rounded-xl bg-white text-orange-600 font-semibold text-xs hover:bg-orange-50 transition shadow-sm">
           {streak.checkedInToday ? 'View Attendance' : 'Check In Now 🔥'}
         </Link>
       </div>
@@ -62,7 +62,7 @@ export const EmployeeDashboard: React.FC = () => {
             <div>Check-Out: <strong>{rec?.check_out_time ? new Date(rec.check_out_time).toLocaleTimeString() : '—'}</strong></div>
             <div>Working Hours: <strong>{rec ? `${(Number(rec.working_minutes || 0) / 60).toFixed(2)}h` : '0.00h'}</strong></div>
           </div>
-          <Link to="/employee/attendance" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
+          <Link to="/user/attendance" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
             Go to Check-In / Check-Out <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -78,7 +78,7 @@ export const EmployeeDashboard: React.FC = () => {
           <div className="text-xs text-slate-500 mt-2">
             Completed: <strong>{videoData.completedCount} / {videoData.totalVideos}</strong> videos
           </div>
-          <Link to="/employee/videos" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline">
+          <Link to="/user/videos" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline">
             Open Video Checklist <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -93,7 +93,7 @@ export const EmployeeDashboard: React.FC = () => {
             <div className="text-xs text-slate-500 mt-2">
               Pending: <strong>{tasks.filter((t) => t.status !== 'completed').length}</strong> · Completed: <strong>{tasks.filter((t) => t.status === 'completed').length}</strong>
             </div>
-            <Link to="/employee/tasks" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:underline">
+            <Link to="/user/tasks" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:underline">
               View & Update Tasks <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

@@ -18,7 +18,7 @@ export const EmployeeLogin: React.FC = () => {
     setLoading(true);
     try {
       await loginEmployee(email, password);
-      navigate('/employee/dashboard');
+      navigate('/user/dashboard');
     } catch (err: any) {
       setError(err.response?.data?.error || 'Login failed. Please check your credentials.');
     } finally {
