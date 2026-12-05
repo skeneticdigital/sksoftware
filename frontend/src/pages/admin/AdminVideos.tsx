@@ -6,13 +6,50 @@ import { AdminShell } from './AdminShell';
 export const AdminVideos: React.FC = () => {
   const [data, setData] = useState<any>({ videos: [], totalMinutes: 0, totalVideos: 0, employeeSummary: [] });
   const [showModal, setShowModal] = useState(false);
+  const [detecting, setDetecting] = useState(false);
   const [form, setForm] = useState({
     title: '',
     description: '',
     video_url: '',
-    duration_minutes: 20,
-    category: 'Training',
+    duration_minutes: 0,
+    category: 'General',
   });
+
+  const detectDuration = async (url: string) => {
+    const trimmed = url.trim();
+    if (!trimmed) return;
+    setDetecting(true);
+    try {
+      // Direct video file (.mp4 / .webm / .mov) -> browser metadata detection
+      if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(trimmed)) {
+        const vid = document.createElement('video');
+        vid.preload = 'metadata';
+        vid.src = trimmed;
+        await new Promise<void>((resolve, reject) => {
+          vid.onloadedmetadata = () => {
+            const mins = Math.max(1, Math.round(vid.duration / 60));
+            setForm((f) => ({ ...f, duration_minutes: mins }));
+            resolve();
+          };
+          vid.onerror = () => reject(new Error('Could not read video metadata'));
+        });
+      } else {
+        // YouTube or web URL -> backend duration extractor
+        const { data: res } = await api.post('/videos/admin/fetch-duration', { video_url: trimmed });
+        if (res.duration_minutes) {
+          setForm((f) => ({
+            ...f,
+            duration_minutes: res.duration_minutes,
+            title: f.title || res.title || '',
+          }));
+        }
+      }
+    } catch {
+      // user can still enter duration manually
+    } finally {
+      setDetecting(false);
+    }
+  };
 
   const loadAll = async () => {
     const res = await api.get('/videos/admin');
@@ -38,7 +75,7 @@ export const AdminVideos: React.FC = () => {
   };
 
   return (
-    <AdminShell title="Training Videos & Watch-Time">
+    <AdminShell title="Videos & Watch-Time">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className="card p-4 border-t-4 border-t-indigo-500 bg-indigo-50/30 flex items-center justify-between">
           <div>
@@ -138,6 +175,31 @@ export const AdminVideos: React.FC = () => {
             </div>
             <form onSubmit={handleCreate} className="space-y-3">
               <div>
+                <label className="label">Video URL (Auto-detects duration)</label>
+                <div className="flex gap-2">
+                  <input
+                    className="input flex-1"
+                    placeholder="Paste YouTube or .mp4 video link..."
+                    value={form.video_url}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setForm({ ...form, video_url: val });
+                      if (/^https?:\/\/.+/.test(val.trim())) {
+                        detectDuration(val);
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={detecting || !form.video_url}
+                    onClick={() => detectDuration(form.video_url)}
+                    className="btn-secondary text-xs whitespace-nowrap"
+                  >
+                    {detecting ? 'Detecting...' : 'Auto-Detect'}
+                  </button>
+                </div>
+              </div>
+              <div>
                 <label className="label">Video Title</label>
                 <input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
               </div>
@@ -147,17 +209,13 @@ export const AdminVideos: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="label">Duration (Minutes)</label>
-                  <input type="number" min={1} className="input" value={form.duration_minutes} onChange={(e) => setForm({ ...form, duration_minutes: Number(e.target.value) })} required />
+                  <label className="label">Duration (Minutes) {detecting && '— detecting...'}</label>
+                  <input type="number" min={1} className="input" value={form.duration_minutes || ''} onChange={(e) => setForm({ ...form, duration_minutes: Number(e.target.value) })} required />
                 </div>
                 <div>
                   <label className="label">Category</label>
                   <input className="input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
                 </div>
-              </div>
-              <div>
-                <label className="label">Video URL (Optional)</label>
-                <input className="input" placeholder="https://..." value={form.video_url} onChange={(e) => setForm({ ...form, video_url: e.target.value })} />
               </div>
               <div className="flex justify-end gap-2 pt-3">
                 <button type="button" onClick={() => setShowModal(false)} className="btn-secondary">Cancel</button>

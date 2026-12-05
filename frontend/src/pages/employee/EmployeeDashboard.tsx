@@ -69,7 +69,7 @@ export const EmployeeDashboard: React.FC = () => {
 
         <div className="card p-5 border-t-4 border-t-orange-500">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold uppercase text-slate-500">Training Videos</span>
+            <span className="text-xs font-semibold uppercase text-slate-500">Videos</span>
             <Video className="w-5 h-5 text-orange-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900">

@@ -29,7 +29,7 @@ export const EmployeeVideos: React.FC = () => {
   const pct = data.totalMinutes > 0 ? Math.round((data.watchedMinutes / data.totalMinutes) * 100) : 0;
 
   return (
-    <EmployeeShell title="My Training Videos">
+    <EmployeeShell title="Videos">
       {/* Watch-Time Counter Banner */}
       <div className="card p-5 mb-6 bg-gradient-to-r from-indigo-600 via-violet-600 to-orange-500 text-white border-0">
         <div className="flex flex-wrap items-center justify-between gap-4">

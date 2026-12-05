@@ -119,11 +119,11 @@ export const AdminSettings: React.FC = () => {
               <div className="grid grid-cols-2 gap-2.5 mt-2 p-3 rounded-xl bg-orange-50/50 border border-orange-100">
                 {[
                   { key: 'dashboard', label: 'Dashboard Overview' },
-                  { key: 'attendance', label: 'My Attendance (GPS)' },
-                  { key: 'videos', label: 'Training Videos' },
+                  { key: 'attendance', label: 'Attendance (GPS)' },
+                  { key: 'videos', label: 'Videos' },
                   { key: 'tasks', label: 'My Tasks' },
                   { key: 'work_monitoring', label: 'Work Monitoring' },
-                  { key: 'profile', label: 'My Profile & Password' },
+                  { key: 'profile', label: 'My Profile' },
                 ].map((m) => (
                   <label key={m.key} className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
                     <input

@@ -70,6 +70,38 @@ router.get('/admin', authenticate, requireAdmin, async (_req, res) => {
   res.json({ videos, totalMinutes, totalVideos: videos.length, employeeSummary });
 });
 
+// Auto-detect video duration (minutes) & title from YouTube URL
+router.post('/admin/fetch-duration', authenticate, requireAdmin, async (req, res) => {
+  const url = String(req.body.video_url || '').trim();
+  if (!url) return res.status(400).json({ error: 'Video URL is required' });
+
+  try {
+    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (ytMatch) {
+      const videoId = ytMatch[1];
+      const resp = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      });
+      const html = await resp.text();
+      const lenMatch = html.match(/"lengthSeconds":"(\d+)"/);
+      const titleMatch = html.match(/<title>(.*?) - YouTube<\/title>/);
+      if (lenMatch) {
+        const seconds = Number(lenMatch[1]);
+        const minutes = Math.max(1, Math.round(seconds / 60));
+        return res.json({
+          duration_minutes: minutes,
+          duration_seconds: seconds,
+          title: titleMatch ? titleMatch[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : undefined,
+          message: `Detected video duration: ${minutes} minutes`,
+        });
+      }
+    }
+    return res.status(404).json({ error: 'Could not auto-detect duration from this URL. Please enter minutes manually.' });
+  } catch {
+    return res.status(500).json({ error: 'Failed to inspect video URL' });
+  }
+});
+
 router.post('/admin', authenticate, requireAdmin, async (req, res) => {
   await ensureVideoTables();
   const { title, description, video_url, duration_minutes = 20, category = 'General' } = req.body;

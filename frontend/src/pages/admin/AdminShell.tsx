@@ -15,7 +15,7 @@ const adminNav: NavItem[] = [
   { label: 'Users', path: '/admin/users', icon: <Users className="w-4 h-4" /> },
   { label: 'Attendance & GPS', path: '/admin/attendance', icon: <Clock className="w-4 h-4" /> },
   { label: 'Work Monitoring', path: '/admin/monitoring', icon: <ClipboardCheck className="w-4 h-4" /> },
-  { label: 'Training Videos', path: '/admin/videos', icon: <Video className="w-4 h-4" /> },
+  { label: 'Videos', path: '/admin/videos', icon: <Video className="w-4 h-4" /> },
   { label: 'Reports & Exports', path: '/admin/reports', icon: <BarChart3 className="w-4 h-4" /> },
   { label: 'Settings', path: '/admin/settings', icon: <Settings className="w-4 h-4" /> },
 ];
