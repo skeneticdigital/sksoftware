@@ -87,10 +87,8 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 async function bootstrap() {
-  const hasAdmins = await db.schema.hasTable('admins');
-  if (!hasAdmins) {
-    await runSeed();
-  }
+  // Idempotent: creates missing tables, default admin, settings & office (users only if table empty)
+  await runSeed().catch((err) => console.error('Startup seed error:', err));
   initialized = true;
   app.listen(env.PORT, () => {
     console.log(`ITS API Server running on http://localhost:${env.PORT} (${env.DB_CLIENT})`);
