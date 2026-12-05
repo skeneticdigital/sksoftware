@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import db from '../config/db.js';
+import db, { toSqlDateTime } from '../config/db.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 import { uploadCompanyLogo } from '../config/upload.js';
 import { logAudit } from '../services/audit.js';
@@ -26,7 +26,7 @@ router.put('/company', authenticate, requireAdmin, uploadCompanyLogo.single('com
   }
   const existing = await db('company_settings').first();
   const payload: Record<string, any> = {
-    updated_at: new Date().toISOString(),
+    updated_at: toSqlDateTime(),
   };
 
   const fields = [

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import db from '../config/db.js';
+import db, { toSqlDateTime } from '../config/db.js';
 import { authenticate, requireAdmin, requireEmployee } from '../middleware/auth.js';
 import { verifyEmployeeLocation } from '../services/geofence.js';
 import { createNotification, logAudit } from '../services/audit.js';
@@ -261,7 +261,7 @@ router.post('/check-in', authenticate, requireEmployee, async (req, res) => {
     employee_id: employeeId,
     attendance_date: today,
     office_location_id: geo.officeId,
-    check_in_time: now.toISOString(),
+    check_in_time: toSqlDateTime(now),
     late_minutes: lateMinutes,
     location_status: geo.status,
     attendance_status: attendanceStatus,
@@ -340,13 +340,13 @@ router.post('/check-out', authenticate, requireEmployee, async (req, res) => {
   }
 
   await db('attendance_records').where({ id: record.id }).update({
-    check_out_time: now.toISOString(),
+    check_out_time: toSqlDateTime(now),
     working_minutes: workingMinutes,
     break_minutes: breakMinutes,
     early_departure_minutes: earlyDepartureMinutes,
     overtime_minutes: overtimeMinutes,
     attendance_status: finalStatus,
-    updated_at: now.toISOString(),
+    updated_at: toSqlDateTime(now),
   });
 
   const latitude = req.body.latitude !== undefined ? Number(req.body.latitude) : null;
@@ -600,7 +600,7 @@ router.post('/admin/settings', authenticate, requireAdmin, async (req, res) => {
     weekly_working_days,
     require_gps: Boolean(require_gps),
     max_gps_accuracy_meters: Number(max_gps_accuracy_meters),
-    updated_at: new Date().toISOString(),
+    updated_at: toSqlDateTime(),
   };
 
   if (id) {
@@ -667,7 +667,7 @@ router.put('/admin/offices/:id', authenticate, requireAdmin, async (req, res) =>
     ...(radius_meters !== undefined && { radius_meters: Number(radius_meters) }),
     ...(is_primary !== undefined && { is_primary: Boolean(is_primary) }),
     ...(is_active !== undefined && { is_active: Boolean(is_active) }),
-    updated_at: new Date().toISOString(),
+    updated_at: toSqlDateTime(),
   });
   const office = await db('office_locations').where({ id }).first();
   res.json({ office });

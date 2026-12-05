@@ -43,4 +43,18 @@ if (env.DB_CLIENT === 'mysql') {
 }
 
 export const db = knex(dbConfig);
+
+/**
+ * Formats a Date or ISO string as 'YYYY-MM-DD HH:MM:SS'
+ * Compatible with both SQLite and MySQL / TiDB Cloud strict DATETIME columns.
+ */
+export function toSqlDateTime(input: Date | string = new Date()): string {
+  const d = typeof input === 'string' ? new Date(input) : input;
+  if (Number.isNaN(d.getTime())) {
+    return String(input).replace('T', ' ').slice(0, 19);
+  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+}
+
 export default db;

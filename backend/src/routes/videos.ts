@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import db from '../config/db.js';
+import db, { toSqlDateTime } from '../config/db.js';
 import { authenticate, requireAdmin, requireEmployee } from '../middleware/auth.js';
 
 const router = Router();
@@ -141,8 +141,8 @@ router.put('/my-videos/:videoId', authenticate, requireEmployee, async (req, res
 
   const payload = {
     status,
-    completed_at: status === 'completed' ? new Date().toISOString() : null,
-    updated_at: new Date().toISOString(),
+    completed_at: status === 'completed' ? toSqlDateTime() : null,
+    updated_at: toSqlDateTime(),
   };
 
   if (existing) {

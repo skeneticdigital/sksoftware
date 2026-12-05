@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import db from '../config/db.js';
+import db, { toSqlDateTime } from '../config/db.js';
 import {
   authenticate,
   requireAdmin,
@@ -12,11 +12,11 @@ const router = Router();
 
 // Auto-mark non-completed tasks past their deadline as 'overdue'
 async function autoMarkOverdueTasks() {
-  const nowIso = new Date().toISOString();
+  const nowSql = toSqlDateTime();
   await db('tasks')
     .whereNotIn('status', ['completed', 'overdue'])
-    .where('deadline', '<', nowIso)
-    .update({ status: 'overdue', updated_at: nowIso });
+    .where('deadline', '<', nowSql)
+    .update({ status: 'overdue', updated_at: nowSql });
 }
 
 // Admin: List employees with individual monitoring toggles
@@ -51,7 +51,7 @@ router.put('/permissions/:employeeId', authenticate, requireAdmin, async (req, r
     task_monitoring_enabled: Boolean(task_monitoring_enabled),
     ...(can_view_exam_results !== undefined && { can_view_exam_results: Boolean(can_view_exam_results) }),
     updated_by: req.user!.id,
-    updated_at: new Date().toISOString(),
+    updated_at: toSqlDateTime(),
   };
 
   if (existing) {
@@ -120,8 +120,8 @@ router.post('/tasks', authenticate, requireAdmin, async (req, res) => {
   const [taskId] = await db('tasks').insert({
     title: String(title).trim(),
     description: description || null,
-    start_date,
-    deadline,
+    start_date: String(start_date).slice(0, 10),
+    deadline: toSqlDateTime(deadline),
     priority,
     status: 'not_started',
     progress_percent: 0,
@@ -161,15 +161,15 @@ router.post('/tasks', authenticate, requireAdmin, async (req, res) => {
 router.put('/tasks/:id', authenticate, requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   const { title, description, start_date, deadline, priority, status, progress_percent } = req.body;
-  const updates: Record<string, any> = { updated_at: new Date().toISOString() };
+  const updates: Record<string, any> = { updated_at: toSqlDateTime() };
   if (title !== undefined) updates.title = title;
   if (description !== undefined) updates.description = description;
-  if (start_date !== undefined) updates.start_date = start_date;
-  if (deadline !== undefined) updates.deadline = deadline;
+  if (start_date !== undefined) updates.start_date = String(start_date).slice(0, 10);
+  if (deadline !== undefined) updates.deadline = toSqlDateTime(deadline);
   if (priority !== undefined) updates.priority = priority;
   if (status !== undefined) {
     updates.status = status;
-    if (status === 'completed') updates.completed_at = new Date().toISOString();
+    if (status === 'completed') updates.completed_at = toSqlDateTime();
   }
   if (progress_percent !== undefined) updates.progress_percent = Math.min(100, Math.max(0, Number(progress_percent)));
 
@@ -276,8 +276,8 @@ router.post(
     const [taskId] = await db('tasks').insert({
       title: String(title).trim(),
       description: description || null,
-      start_date,
-      deadline,
+      start_date: String(start_date).slice(0, 10),
+      deadline: toSqlDateTime(deadline),
       priority,
       status: 'not_started',
       progress_percent: 0,
@@ -312,11 +312,11 @@ router.put(
       return res.status(400).json({ error: 'Invalid task status' });
     }
 
-    const updates: Record<string, any> = { updated_at: new Date().toISOString() };
+    const updates: Record<string, any> = { updated_at: toSqlDateTime() };
     if (status) {
       updates.status = status;
       if (status === 'completed') {
-        updates.completed_at = new Date().toISOString();
+        updates.completed_at = toSqlDateTime();
         updates.progress_percent = 100;
       }
     }

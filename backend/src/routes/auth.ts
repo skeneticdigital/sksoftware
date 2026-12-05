@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import db from '../config/db.js';
+import db, { toSqlDateTime } from '../config/db.js';
 import { authenticate, requireAdmin, requireEmployee, signToken } from '../middleware/auth.js';
 import { logAudit } from '../services/audit.js';
 
@@ -33,7 +33,7 @@ router.post('/admin/login', async (req, res) => {
     return res.status(401).json({ error: 'Invalid admin credentials' });
   }
 
-  await db('admins').where({ id: admin.id }).update({ last_login_at: new Date().toISOString() });
+  await db('admins').where({ id: admin.id }).update({ last_login_at: toSqlDateTime() });
   const token = signToken({ id: admin.id, email: admin.email, userType: 'admin', role: admin.role });
 
   await logAudit({
@@ -100,7 +100,7 @@ router.post('/employee/login', async (req, res) => {
 
   await db('employee_credentials')
     .where({ employee_id: employee.id })
-    .update({ failed_attempts: 0, last_login_at: new Date().toISOString() });
+    .update({ failed_attempts: 0, last_login_at: toSqlDateTime() });
 
   const perms = await db('employee_permissions').where({ employee_id: employee.id }).first();
   const token = signToken({ id: employee.id, email: employee.email, userType: 'employee', role: 'employee' });
