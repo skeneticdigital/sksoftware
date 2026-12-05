@@ -178,7 +178,7 @@ router.post('/', authenticate, requireAdmin, uploadPhoto.single('profile_photo')
 router.put('/:id', authenticate, requireAdmin, uploadPhoto.single('profile_photo'), async (req, res) => {
   const id = Number(req.params.id);
   const existing = await db('employees').where({ id }).first();
-  if (!existing) return res.status(404).json({ error: 'Employee not found' });
+  if (!existing) return res.status(404).json({ error: 'User not found' });
 
   const updates: Record<string, any> = { updated_at: toSqlDateTime() };
   const fields = ['employee_code', 'name', 'email', 'designation', 'joining_date', 'contact_number', 'status'];
@@ -220,7 +220,7 @@ router.delete('/:id', authenticate, requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   const permanent = req.query.permanent === 'true';
   const existing = await db('employees').where({ id }).first();
-  if (!existing) return res.status(404).json({ error: 'Employee not found' });
+  if (!existing) return res.status(404).json({ error: 'User not found' });
 
   if (permanent) {
     await db('employees').where({ id }).del();
@@ -237,7 +237,7 @@ router.delete('/:id', authenticate, requireAdmin, async (req, res) => {
     ipAddress: req.ip,
   });
 
-  res.json({ message: permanent ? 'Employee deleted' : 'Employee deactivated' });
+  res.json({ message: permanent ? 'User deleted' : 'User deactivated' });
 });
 
 // Bulk upload employees via Excel / CSV (supports 100+ employees)

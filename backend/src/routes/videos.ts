@@ -4,7 +4,9 @@ import { authenticate, requireAdmin, requireEmployee } from '../middleware/auth.
 
 const router = Router();
 
+let videoTablesReady = false;
 async function ensureVideoTables() {
+  if (videoTablesReady) return;
   if (!(await db.schema.hasTable('training_videos'))) {
     await db.schema.createTable('training_videos', (t) => {
       t.increments('id').primary();
@@ -40,6 +42,7 @@ async function ensureVideoTables() {
       { title: 'Team Communication Best Practices', description: 'Effective collaboration across teams.', duration_minutes: 20, category: 'Communication' },
     ]);
   }
+  videoTablesReady = true;
 }
 
 // ================= ADMIN ROUTES =================
@@ -70,7 +73,7 @@ router.get('/admin', authenticate, requireAdmin, async (_req, res) => {
   res.json({ videos, totalMinutes, totalVideos: videos.length, employeeSummary });
 });
 
-// Auto-detect video duration (minutes) & title from YouTube URL
+// Auto-detect video duration (minutes) & title from YouTube URL (Innertube API + HTML fallback)
 router.post('/admin/fetch-duration', authenticate, requireAdmin, async (req, res) => {
   const url = String(req.body.video_url || '').trim();
   if (!url) return res.status(400).json({ error: 'Video URL is required' });
@@ -79,6 +82,42 @@ router.post('/admin/fetch-duration', authenticate, requireAdmin, async (req, res
     const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     if (ytMatch) {
       const videoId = ytMatch[1];
+
+      // 1. Primary: YouTube Innertube Player API (works reliably from cloud servers)
+      try {
+        const apiResp = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoId,
+            context: {
+              client: {
+                clientName: 'ANDROID',
+                clientVersion: '19.09.37',
+                androidSdkVersion: 30,
+                hl: 'en',
+                gl: 'US',
+              },
+            },
+          }),
+        });
+        const json: any = await apiResp.json();
+        const details = json?.videoDetails;
+        if (details?.lengthSeconds && Number(details.lengthSeconds) > 0) {
+          const seconds = Number(details.lengthSeconds);
+          const minutes = Math.max(1, Math.round(seconds / 60));
+          return res.json({
+            duration_minutes: minutes,
+            duration_seconds: seconds,
+            title: details.title || undefined,
+            message: `Detected duration: ${minutes} minutes`,
+          });
+        }
+      } catch {
+        // fall through to HTML fallback
+      }
+
+      // 2. Fallback: Watch page HTML regex
       const resp = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
         headers: { 'User-Agent': 'Mozilla/5.0' },
       });
@@ -92,7 +131,7 @@ router.post('/admin/fetch-duration', authenticate, requireAdmin, async (req, res
           duration_minutes: minutes,
           duration_seconds: seconds,
           title: titleMatch ? titleMatch[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"') : undefined,
-          message: `Detected video duration: ${minutes} minutes`,
+          message: `Detected duration: ${minutes} minutes`,
         });
       }
     }

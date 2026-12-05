@@ -88,15 +88,15 @@ export const AdminEmployees: React.FC = () => {
     try {
       if (editing) {
         await api.put(`/employees/${editing.id}`, fd);
-        setMsg('Employee updated successfully.');
+        setMsg('User updated successfully.');
       } else {
         await api.post('/employees', fd);
-        setMsg('Employee created successfully.');
+        setMsg('User created successfully.');
       }
       setShowModal(false);
       loadData();
     } catch (err: any) {
-      alert(err.response?.data?.error || 'Failed to save employee');
+      alert(err.response?.data?.error || 'Failed to save user');
     }
   };
 
