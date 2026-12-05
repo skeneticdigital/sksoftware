@@ -25,10 +25,18 @@ async function ensureVideoTables() {
       t.integer('video_id').unsigned().notNullable().references('id').inTable('training_videos').onDelete('CASCADE');
       t.integer('employee_id').unsigned().notNullable().references('id').inTable('employees').onDelete('CASCADE');
       t.string('status', 25).notNullable().defaultTo('not_started'); // not_started | in_progress | completed
+      t.integer('watched_seconds').notNullable().defaultTo(0);
       t.datetime('completed_at').nullable();
       t.timestamp('updated_at').defaultTo(db.fn.now());
       t.unique(['video_id', 'employee_id']);
     });
+  } else {
+    const hasWatched = await db.schema.hasColumn('employee_video_progress', 'watched_seconds');
+    if (!hasWatched) {
+      await db.schema.alterTable('employee_video_progress', (t) => {
+        t.integer('watched_seconds').notNullable().defaultTo(0);
+      });
+    }
   }
 
   // Seed default training videos if empty
@@ -175,17 +183,21 @@ router.get('/my-videos', authenticate, requireEmployee, async (req, res) => {
 
   const items = videos.map((v) => {
     const p = progMap.get(v.id);
+    const watchedSec = Number(p?.watched_seconds || 0);
+    const totalSec = Number(v.duration_minutes || 1) * 60;
+    const effectiveSec = p?.status === 'completed' ? Math.max(watchedSec, totalSec) : watchedSec;
     return {
       ...v,
       status: p?.status || 'not_started',
+      watched_seconds: effectiveSec,
+      watched_minutes: Math.round((effectiveSec / 60) * 10) / 10,
       completed_at: p?.completed_at || null,
     };
   });
 
   const totalMinutes = items.reduce((sum, v) => sum + Number(v.duration_minutes || 0), 0);
-  const watchedMinutes = items
-    .filter((v) => v.status === 'completed')
-    .reduce((sum, v) => sum + Number(v.duration_minutes || 0), 0);
+  const totalWatchedSeconds = items.reduce((sum, v) => sum + Number(v.watched_seconds || 0), 0);
+  const watchedMinutes = Math.min(totalMinutes, Math.round(totalWatchedSeconds / 60));
   const completedCount = items.filter((v) => v.status === 'completed').length;
 
   res.json({
@@ -195,6 +207,43 @@ router.get('/my-videos', authenticate, requireEmployee, async (req, res) => {
     completedCount,
     totalVideos: items.length,
   });
+});
+
+// Automatic watch-time & status sync from in-app player
+router.put('/my-videos/:videoId/progress', authenticate, requireEmployee, async (req, res) => {
+  await ensureVideoTables();
+  const videoId = Number(req.params.videoId);
+  const watchedSeconds = Math.max(0, Math.floor(Number(req.body.watched_seconds || 0)));
+  const video = await db('training_videos').where({ id: videoId }).first();
+  if (!video) return res.status(404).json({ error: 'Video not found' });
+
+  const totalSec = Math.max(60, Number(video.duration_minutes || 1) * 60);
+  const existing = await db('employee_video_progress')
+    .where({ video_id: videoId, employee_id: req.user!.id })
+    .first();
+
+  const bestWatched = Math.max(Number(existing?.watched_seconds || 0), watchedSeconds);
+  const isCompleted = Boolean(req.body.ended) || bestWatched >= totalSec * 0.9 || existing?.status === 'completed';
+  const nextStatus = isCompleted ? 'completed' : bestWatched > 0 ? 'in_progress' : 'not_started';
+
+  const payload = {
+    status: nextStatus,
+    watched_seconds: isCompleted ? Math.max(bestWatched, totalSec) : bestWatched,
+    completed_at: isCompleted ? (existing?.completed_at || toSqlDateTime()) : null,
+    updated_at: toSqlDateTime(),
+  };
+
+  if (existing) {
+    await db('employee_video_progress').where({ id: existing.id }).update(payload);
+  } else {
+    await db('employee_video_progress').insert({
+      video_id: videoId,
+      employee_id: req.user!.id,
+      ...payload,
+    });
+  }
+
+  res.json({ status: nextStatus, watched_seconds: payload.watched_seconds });
 });
 
 router.put('/my-videos/:videoId', authenticate, requireEmployee, async (req, res) => {

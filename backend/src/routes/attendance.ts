@@ -507,7 +507,7 @@ router.put('/admin/corrections/:id', authenticate, requireAdmin, async (req, res
     status,
     review_notes: review_notes || null,
     reviewed_by: req.user!.id,
-    reviewed_at: new Date().toISOString(),
+    reviewed_at: toSqlDateTime(),
   });
 
   if (status === 'approved') {
