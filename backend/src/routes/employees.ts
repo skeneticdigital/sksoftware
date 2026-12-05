@@ -2,7 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import xlsx from 'xlsx';
 import fs from 'fs';
-import db from '../config/db.js';
+import db, { toSqlDateTime } from '../config/db.js';
 import { authenticate, requireAdmin } from '../middleware/auth.js';
 import { uploadPhoto, uploadImportFile } from '../config/upload.js';
 import { logAudit } from '../services/audit.js';
@@ -180,7 +180,7 @@ router.put('/:id', authenticate, requireAdmin, uploadPhoto.single('profile_photo
   const existing = await db('employees').where({ id }).first();
   if (!existing) return res.status(404).json({ error: 'Employee not found' });
 
-  const updates: Record<string, any> = { updated_at: new Date().toISOString() };
+  const updates: Record<string, any> = { updated_at: toSqlDateTime() };
   const fields = ['employee_code', 'name', 'email', 'designation', 'joining_date', 'contact_number', 'status'];
   for (const f of fields) {
     if (req.body[f] !== undefined && req.body[f] !== '') {
@@ -198,7 +198,7 @@ router.put('/:id', authenticate, requireAdmin, uploadPhoto.single('profile_photo
     await db('employees').where({ id }).update(updates);
     if (req.body.password && String(req.body.password).length >= 6) {
       const hash = await bcrypt.hash(String(req.body.password), 10);
-      await db('employee_credentials').where({ employee_id: id }).update({ password_hash: hash, updated_at: new Date().toISOString() });
+      await db('employee_credentials').where({ employee_id: id }).update({ password_hash: hash, updated_at: toSqlDateTime() });
     }
     await logAudit({
       actorType: 'admin',
@@ -225,7 +225,7 @@ router.delete('/:id', authenticate, requireAdmin, async (req, res) => {
   if (permanent) {
     await db('employees').where({ id }).del();
   } else {
-    await db('employees').where({ id }).update({ status: 'inactive', updated_at: new Date().toISOString() });
+    await db('employees').where({ id }).update({ status: 'inactive', updated_at: toSqlDateTime() });
   }
 
   await logAudit({

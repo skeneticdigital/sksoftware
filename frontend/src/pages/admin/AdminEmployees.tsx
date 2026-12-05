@@ -115,9 +115,21 @@ export const AdminEmployees: React.FC = () => {
     e.target.value = '';
   };
 
-  const handleDeactivate = async (id: number) => {
-    if (!confirm('Deactivate this employee account?')) return;
-    await api.delete(`/employees/${id}`);
+  const handleToggleStatus = async (emp: any) => {
+    const nextStatus = emp.status === 'active' ? 'inactive' : 'active';
+    setEmployees((prev) => prev.map((e) => (e.id === emp.id ? { ...e, status: nextStatus } : e)));
+    try {
+      const fd = new FormData();
+      fd.append('status', nextStatus);
+      await api.put(`/employees/${emp.id}`, fd);
+    } catch {
+      loadData();
+    }
+  };
+
+  const handleDeletePermanent = async (id: number) => {
+    if (!confirm('Permanently delete this user? This action cannot be undone.')) return;
+    await api.delete(`/employees/${id}?permanent=true`);
     loadData();
   };
 
@@ -186,21 +198,29 @@ export const AdminEmployees: React.FC = () => {
                   <td className="px-4 py-3 text-slate-600">{emp.designation}</td>
                   <td className="px-4 py-3 text-slate-500 text-xs">{emp.joining_date?.slice(0, 10)}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                      emp.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
-                    }`}>
-                      {emp.status}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(emp)}
+                      title="Click to toggle Active / Inactive"
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                        emp.status === 'active'
+                          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full ${emp.status === 'active' ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                      {emp.status === 'active' ? 'Active' : 'Inactive'}
+                    </button>
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="inline-flex items-center gap-1">
                       <button onClick={() => viewProfile(emp.id)} className="p-1.5 rounded hover:bg-slate-100 text-slate-600" title="View Profile">
                         <Eye className="w-4 h-4" />
                       </button>
-                      <button onClick={() => openEdit(emp)} className="p-1.5 rounded hover:bg-slate-100 text-indigo-600" title="Edit">
+                      <button onClick={() => openEdit(emp)} className="p-1.5 rounded hover:bg-slate-100 text-indigo-600" title="Edit User">
                         <Edit2 className="w-4 h-4" />
                       </button>
-                      <button onClick={() => handleDeactivate(emp.id)} className="p-1.5 rounded hover:bg-rose-50 text-rose-600" title="Deactivate">
+                      <button onClick={() => handleDeletePermanent(emp.id)} className="p-1.5 rounded hover:bg-rose-50 text-rose-600" title="Delete User Permanently">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
