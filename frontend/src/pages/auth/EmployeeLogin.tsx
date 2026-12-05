@@ -7,8 +7,8 @@ import { PasswordInput } from '../../components/PasswordInput';
 export const EmployeeLogin: React.FC = () => {
   const { loginEmployee } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('emp001@sksoftware.com');
-  const [password, setPassword] = useState('Employee@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -53,6 +53,7 @@ export const EmployeeLogin: React.FC = () => {
               <input
                 type="email"
                 className="input pl-10"
+                placeholder="user@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
