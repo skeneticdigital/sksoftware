@@ -23,6 +23,17 @@ router.post('/admin/login', async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'Valid email and password are required' });
 
   const { email, password } = parsed.data;
+  const adminCountRow = await db('admins').count('id as c').first();
+  if (Number(adminCountRow?.c || 0) === 0) {
+    const hash = await bcrypt.hash('Admin@123', 10);
+    await db('admins').insert({
+      name: 'Super Admin',
+      email: 'admin@sksoftware.com',
+      password_hash: hash,
+      role: 'super_admin',
+      is_active: true,
+    });
+  }
   const admin = await db('admins').where({ email: email.toLowerCase().trim() }).first();
   if (!admin || !admin.is_active) {
     return res.status(401).json({ error: 'Invalid admin credentials' });
