@@ -36,13 +36,33 @@ export const AdminWorkMonitoring: React.FC = () => {
     loadAll();
   }, []);
 
+  const [savingPermId, setSavingPermId] = useState<number | null>(null);
+
   const togglePerm = async (emp: any, field: 'work_monitoring_enabled' | 'task_monitoring_enabled') => {
-    const updated = {
-      work_monitoring_enabled: field === 'work_monitoring_enabled' ? !emp.work_monitoring_enabled : Boolean(emp.work_monitoring_enabled),
-      task_monitoring_enabled: field === 'task_monitoring_enabled' ? !emp.task_monitoring_enabled : Boolean(emp.task_monitoring_enabled),
-    };
-    await api.put(`/monitoring/permissions/${emp.id}`, updated);
-    loadAll();
+    if (savingPermId === emp.id) return;
+    setSavingPermId(emp.id);
+    const nextWork = field === 'work_monitoring_enabled' ? !Boolean(emp.work_monitoring_enabled) : Boolean(emp.work_monitoring_enabled);
+    const nextTask = field === 'task_monitoring_enabled' ? !Boolean(emp.task_monitoring_enabled) : Boolean(emp.task_monitoring_enabled);
+
+    // Optimistic update so toggle responds immediately & accurately
+    setEmpPerms((prev) =>
+      prev.map((row) =>
+        row.id === emp.id
+          ? { ...row, work_monitoring_enabled: nextWork, task_monitoring_enabled: nextTask }
+          : row
+      )
+    );
+
+    try {
+      await api.put(`/monitoring/permissions/${emp.id}`, {
+        work_monitoring_enabled: nextWork,
+        task_monitoring_enabled: nextTask,
+      });
+    } catch {
+      loadAll();
+    } finally {
+      setSavingPermId(null);
+    }
   };
 
   const createTask = async (e: React.FormEvent) => {
@@ -109,7 +129,7 @@ export const AdminWorkMonitoring: React.FC = () => {
             <table className="w-full text-sm">
               <thead className="bg-gradient-to-r from-indigo-50/70 to-orange-50/50 text-left text-xs uppercase text-slate-600">
                 <tr>
-                  <th className="px-4 py-3">Employee</th>
+                  <th className="px-4 py-3">User</th>
                   <th className="px-4 py-3 text-center">Work Monitoring</th>
                   <th className="px-4 py-3 text-center">Task Monitoring</th>
                 </tr>
@@ -123,22 +143,32 @@ export const AdminWorkMonitoring: React.FC = () => {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <button
+                        type="button"
+                        disabled={savingPermId === emp.id}
                         onClick={() => togglePerm(emp, 'work_monitoring_enabled')}
-                        className={`px-3 py-1 rounded-full text-xs font-bold transition ${
-                          emp.work_monitoring_enabled ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                          Boolean(emp.work_monitoring_enabled)
+                            ? 'bg-emerald-600 text-white shadow-sm'
+                            : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
                         }`}
                       >
-                        {emp.work_monitoring_enabled ? 'ON' : 'OFF'}
+                        <span className={`w-2 h-2 rounded-full ${Boolean(emp.work_monitoring_enabled) ? 'bg-white' : 'bg-slate-400'}`} />
+                        {Boolean(emp.work_monitoring_enabled) ? 'ON' : 'OFF'}
                       </button>
                     </td>
                     <td className="px-4 py-3 text-center">
                       <button
+                        type="button"
+                        disabled={savingPermId === emp.id}
                         onClick={() => togglePerm(emp, 'task_monitoring_enabled')}
-                        className={`px-3 py-1 rounded-full text-xs font-bold transition ${
-                          emp.task_monitoring_enabled ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                          Boolean(emp.task_monitoring_enabled)
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
                         }`}
                       >
-                        {emp.task_monitoring_enabled ? 'ON' : 'OFF'}
+                        <span className={`w-2 h-2 rounded-full ${Boolean(emp.task_monitoring_enabled) ? 'bg-white' : 'bg-slate-400'}`} />
+                        {Boolean(emp.task_monitoring_enabled) ? 'ON' : 'OFF'}
                       </button>
                     </td>
                   </tr>
@@ -182,15 +212,15 @@ export const AdminWorkMonitoring: React.FC = () => {
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : t.status === 'in_progress'
                           ? 'bg-blue-50 text-blue-700 border-blue-200'
-                          : t.status === 'under_review'
-                          ? 'bg-violet-50 text-violet-700 border-violet-200'
+                          : t.status === 'overdue'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
                           : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}
                     >
-                      <option value="not_started">Not Started</option>
+                      <option value="not_started">To Do</option>
                       <option value="in_progress">In Progress</option>
-                      <option value="under_review">Under Review</option>
                       <option value="completed">Completed</option>
+                      <option value="overdue">Overdue</option>
                     </select>
                     <button
                       onClick={() => deleteTask(t.id)}

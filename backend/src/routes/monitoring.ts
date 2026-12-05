@@ -10,6 +10,15 @@ import { createNotification, logAudit } from '../services/audit.js';
 
 const router = Router();
 
+// Auto-mark non-completed tasks past their deadline as 'overdue'
+async function autoMarkOverdueTasks() {
+  const nowIso = new Date().toISOString();
+  await db('tasks')
+    .whereNotIn('status', ['completed', 'overdue'])
+    .where('deadline', '<', nowIso)
+    .update({ status: 'overdue', updated_at: nowIso });
+}
+
 // Admin: List employees with individual monitoring toggles
 router.get('/permissions', authenticate, requireAdmin, async (_req, res) => {
   const rows = await db('employees')
@@ -66,6 +75,7 @@ router.put('/permissions/:employeeId', authenticate, requireAdmin, async (req, r
 
 // Admin: List all tasks
 router.get('/tasks', authenticate, requireAdmin, async (req, res) => {
+  await autoMarkOverdueTasks();
   const { employee_id, status, priority } = req.query;
 
   const q = db('tasks')
@@ -230,6 +240,7 @@ router.get(
   requireEmployee,
   requireEmployeePermission('any_monitoring'),
   async (req, res) => {
+    await autoMarkOverdueTasks();
     const tasks = await db('tasks')
       .join('task_assignments', 'tasks.id', 'task_assignments.task_id')
       .where('task_assignments.employee_id', req.user!.id)
@@ -251,6 +262,37 @@ router.get(
   }
 );
 
+// Employee: Create self-assigned task
+router.post(
+  '/my-tasks',
+  authenticate,
+  requireEmployee,
+  requireEmployeePermission('any_monitoring'),
+  async (req, res) => {
+    const { title, description, start_date, deadline, priority = 'medium' } = req.body;
+    if (!title || !start_date || !deadline) {
+      return res.status(400).json({ error: 'Title, start date, and deadline are required' });
+    }
+    const [taskId] = await db('tasks').insert({
+      title: String(title).trim(),
+      description: description || null,
+      start_date,
+      deadline,
+      priority,
+      status: 'not_started',
+      progress_percent: 0,
+      created_by: null,
+    });
+    await db('task_assignments').insert({
+      task_id: Number(taskId),
+      employee_id: req.user!.id,
+      assigned_by: null,
+    });
+    const task = await db('tasks').where({ id: taskId }).first();
+    res.status(201).json({ task, message: 'Task created successfully' });
+  }
+);
+
 // Employee: Update own task status & progress
 router.put(
   '/my-tasks/:id/status',
@@ -265,7 +307,7 @@ router.put(
     if (!assignment) return res.status(403).json({ error: 'Task not assigned to you' });
 
     const { status, progress_percent } = req.body;
-    const allowed = ['not_started', 'in_progress', 'under_review', 'completed'];
+    const allowed = ['not_started', 'in_progress', 'under_review', 'completed', 'overdue'];
     if (status && !allowed.includes(status)) {
       return res.status(400).json({ error: 'Invalid task status' });
     }

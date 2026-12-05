@@ -1,12 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, Plus, X } from 'lucide-react';
 import api from '../../api/client';
 import { EmployeeShell } from './EmployeeShell';
+import { DateDropdown, DateTimeDropdown } from '../../components/DateTimeDropdowns';
 
 export const EmployeeTasks: React.FC<{ title?: string }> = ({ title = 'My Tasks & Work Monitoring' }) => {
   const [tasks, setTasks] = useState<any[]>([]);
   const [error, setError] = useState('');
   const [commentText, setCommentText] = useState<Record<number, string>>({});
+  const [showCreate, setShowCreate] = useState(false);
+  const [form, setForm] = useState({
+    title: '',
+    description: '',
+    start_date: new Date().toISOString().slice(0, 10),
+    deadline: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 16),
+    priority: 'medium',
+  });
 
   const loadTasks = async () => {
     try {
@@ -21,6 +30,14 @@ export const EmployeeTasks: React.FC<{ title?: string }> = ({ title = 'My Tasks 
   useEffect(() => {
     loadTasks();
   }, []);
+
+  const createSelfTask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await api.post('/monitoring/my-tasks', form);
+    setShowCreate(false);
+    setForm({ ...form, title: '', description: '' });
+    loadTasks();
+  };
 
   const updateTask = async (taskId: number, status: string, progress_percent: number) => {
     await api.put(`/monitoring/my-tasks/${taskId}/status`, { status, progress_percent });
@@ -37,19 +54,31 @@ export const EmployeeTasks: React.FC<{ title?: string }> = ({ title = 'My Tasks 
 
   return (
     <EmployeeShell title={title}>
+      {!error && (
+        <div className="flex justify-between items-center mb-5">
+          <p className="text-sm text-slate-500">Manage tasks assigned to you or add your own tasks.</p>
+          <button onClick={() => setShowCreate(true)} className="btn-primary">
+            <Plus className="w-4 h-4" /> Add My Task
+          </button>
+        </div>
+      )}
+
       {error ? (
         <div className="card p-8 text-center text-rose-600 font-medium">{error}</div>
       ) : tasks.length === 0 ? (
-        <div className="card p-10 text-center text-slate-400">No tasks currently assigned to you.</div>
+        <div className="card p-10 text-center text-slate-400">No tasks currently assigned to you. Click "Add My Task" to create one.</div>
       ) : (
         <div className="space-y-4">
           {tasks.map((t) => (
-            <div key={t.id} className="card p-5">
+            <div key={t.id} className={`card p-5 ${t.status === 'overdue' ? 'border-rose-200 bg-rose-50/20' : ''}`}>
               <div className="flex flex-wrap justify-between items-start gap-4">
                 <div className="flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-bold text-slate-900">{t.title}</h3>
                     <span className="px-2 py-0.5 rounded-full text-xs bg-indigo-50 text-indigo-700 font-medium">{t.priority}</span>
+                    {t.status === 'overdue' && (
+                      <span className="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-700 font-semibold">Overdue</span>
+                    )}
                   </div>
                   <p className="text-sm text-slate-600 mt-1">{t.description}</p>
                   <div className="text-xs text-slate-500 mt-2">
@@ -59,14 +88,22 @@ export const EmployeeTasks: React.FC<{ title?: string }> = ({ title = 'My Tasks 
 
                 <div className="flex flex-col gap-2 w-56">
                   <select
-                    className="input text-xs"
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none ${
+                      t.status === 'completed'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : t.status === 'in_progress'
+                        ? 'bg-blue-50 text-blue-700 border-blue-200'
+                        : t.status === 'overdue'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : 'bg-slate-100 text-slate-700 border-slate-200'
+                    }`}
                     value={t.status}
                     onChange={(e) => updateTask(t.id, e.target.value, e.target.value === 'completed' ? 100 : t.progress_percent)}
                   >
-                    <option value="not_started">Not Started</option>
+                    <option value="not_started">To Do</option>
                     <option value="in_progress">In Progress</option>
-                    <option value="under_review">Under Review</option>
                     <option value="completed">Completed</option>
+                    <option value="overdue">Overdue</option>
                   </select>
                   <div>
                     <div className="flex justify-between text-xs text-slate-500 mb-1">
@@ -108,6 +145,48 @@ export const EmployeeTasks: React.FC<{ title?: string }> = ({ title = 'My Tasks 
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {showCreate && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="font-bold text-lg">Add My Task</h2>
+              <button onClick={() => setShowCreate(false)}><X className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={createSelfTask} className="space-y-3.5">
+              <div>
+                <label className="label">Task Title</label>
+                <input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+              </div>
+              <div>
+                <label className="label">Description</label>
+                <textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              </div>
+              <div>
+                <label className="label">Priority</label>
+                <select className="input" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </div>
+              <div>
+                <label className="label">Start Date</label>
+                <DateDropdown value={form.start_date} onChange={(val) => setForm({ ...form, start_date: val })} />
+              </div>
+              <div>
+                <label className="label">Deadline (Date & Time)</label>
+                <DateTimeDropdown value={form.deadline} onChange={(val) => setForm({ ...form, deadline: val })} />
+              </div>
+              <div className="flex justify-end gap-2 pt-3">
+                <button type="button" onClick={() => setShowCreate(false)} className="btn-secondary">Cancel</button>
+                <button type="submit" className="btn-primary">Create Task</button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </EmployeeShell>
