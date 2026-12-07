@@ -27,7 +27,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => {
     const method = (res.config.method || 'get').toLowerCase();
-    if (['post', 'put', 'delete'].includes(method)) {
+    const url = String(res.config.url || '');
+    if (['post', 'put', 'delete'].includes(method) && !url.includes('/progress')) {
       const msg = res.data?.message || (method === 'delete' ? 'Deleted successfully!' : 'Saved successfully!');
       showToast('success', msg);
     }
@@ -44,7 +45,8 @@ api.interceptors.response.use(
       }
     }
     const method = (err.config?.method || 'get').toLowerCase();
-    if (['post', 'put', 'delete'].includes(method)) {
+    const url = String(err.config?.url || '');
+    if (['post', 'put', 'delete'].includes(method) && !url.includes('/progress')) {
       const errMsg = err.response?.data?.error || err.message || 'Action failed. Please try again.';
       showToast('error', errMsg);
     }

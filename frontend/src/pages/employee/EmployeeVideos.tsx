@@ -225,21 +225,21 @@ export const EmployeeVideos: React.FC = () => {
 
       {/* Built-in In-App Video Player Modal */}
       {activeVideo && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-900 text-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl border border-slate-700">
-            <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
-              <div>
-                <h2 className="font-bold text-base">{activeVideo.title}</h2>
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 sm:p-6">
+          <div className="bg-slate-900 text-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-700">
+            <div className="px-5 py-3 border-b border-slate-800 flex items-center justify-between shrink-0">
+              <div className="min-w-0 pr-3">
+                <h2 className="font-bold text-sm sm:text-base truncate">{activeVideo.title}</h2>
                 <div className="text-xs text-slate-400">
                   Watched: {Math.floor(liveSec / 60)}m {liveSec % 60}s / {activeVideo.duration_minutes}m · Progress auto-saves
                 </div>
               </div>
-              <button onClick={closePlayer} className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300">
+              <button onClick={closePlayer} className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 shrink-0">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="aspect-video bg-black w-full">
+            <div className="w-full h-[58vh] max-h-[440px] bg-black shrink-0">
               {extractYouTubeId(activeVideo.video_url) ? (
                 <div id="yt-player-container" className="w-full h-full" />
               ) : (
@@ -248,7 +248,7 @@ export const EmployeeVideos: React.FC = () => {
                   src={activeVideo.video_url}
                   controls
                   autoPlay
-                  className="w-full h-full"
+                  className="w-full h-full object-contain"
                   onTimeUpdate={(e) => {
                     const cur = Math.floor(e.currentTarget.currentTime);
                     setLiveSec(cur);
@@ -264,7 +264,7 @@ export const EmployeeVideos: React.FC = () => {
             </div>
 
             {/* Playback Speed Controls */}
-            <div className="px-5 py-3 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="px-5 py-3 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2 text-xs">
                 <Gauge className="w-4 h-4 text-orange-400" />
                 <span className="text-slate-300 font-medium">Playback Speed:</span>
