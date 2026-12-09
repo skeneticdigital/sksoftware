@@ -19,6 +19,7 @@ export const AdminExams: React.FC = () => {
 
   const [candSearch, setCandSearch] = useState('');
   const [qSearch, setQSearch] = useState('');
+  const [qExamFilter, setQExamFilter] = useState('');
   const [resSearch, setResSearch] = useState('');
   const [resFilter, setResFilter] = useState('');
   const [resExamId, setResExamId] = useState('');
@@ -34,14 +35,13 @@ export const AdminExams: React.FC = () => {
 
   const [candForm, setCandForm] = useState({ name: '', email: '', username: '', password: '', examination_id: '' });
   const [qForm, setQForm] = useState({
+    examination_id: '',
     question_text: '',
     option_a: '',
     option_b: '',
     option_c: '',
     option_d: '',
     correct_option: 'A',
-    topic: 'General',
-    difficulty: 'medium',
   });
   const [examForm, setExamForm] = useState({
     name: 'Online Assessment — Dec 2026',
@@ -78,7 +78,12 @@ export const AdminExams: React.FC = () => {
     const [ov, cands, qs, exs, ress] = await Promise.all([
       api.get('/exams/admin/overview'),
       api.get('/exams/admin/candidates', { params: { search: candSearch || undefined } }),
-      api.get('/exams/admin/questions', { params: { search: qSearch || undefined } }),
+      api.get('/exams/admin/questions', {
+        params: {
+          search: qSearch || undefined,
+          examination_id: qExamFilter || undefined,
+        },
+      }),
       api.get('/exams/admin/examinations'),
       api.get('/exams/admin/results', {
         params: {
@@ -97,7 +102,7 @@ export const AdminExams: React.FC = () => {
 
   useEffect(() => {
     loadAll();
-  }, [candSearch, qSearch, resSearch, resFilter, resExamId]);
+  }, [candSearch, qSearch, qExamFilter, resSearch, resFilter, resExamId]);
 
   const createCandidate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,11 +130,11 @@ export const AdminExams: React.FC = () => {
     e.target.value = '';
   };
 
-  const createQuestion = async (e: React.FormEvent) => {
+  const createQuestion = async (e: React.FormEvent, keepOpen = false) => {
     e.preventDefault();
     await api.post('/exams/admin/questions', qForm);
-    setShowQModal(false);
-    setQForm({ ...qForm, question_text: '', option_a: '', option_b: '', option_c: '', option_d: '' });
+    setQForm((f) => ({ ...f, question_text: '', option_a: '', option_b: '', option_c: '', option_d: '', correct_option: 'A' }));
+    if (!keepOpen) setShowQModal(false);
     loadAll();
   };
 
@@ -138,6 +143,7 @@ export const AdminExams: React.FC = () => {
     if (!file) return;
     const fd = new FormData();
     fd.append('file', file);
+    if (qExamFilter) fd.append('examination_id', qExamFilter);
     const { data } = await api.post('/exams/admin/questions/bulk-upload', fd);
     setBulkErrors(data.errors || []);
     loadAll();
@@ -431,9 +437,15 @@ export const AdminExams: React.FC = () => {
       {tab === 'questions' && (
         <div>
           <div className="card p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex items-center flex-1 min-w-[220px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-              <input className="input pl-10" placeholder="Search questions..." value={qSearch} onChange={(e) => setQSearch(e.target.value)} />
+            <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+              <div className="relative flex items-center flex-1 min-w-[180px]">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+                <input className="input pl-10" placeholder="Search questions..." value={qSearch} onChange={(e) => setQSearch(e.target.value)} />
+              </div>
+              <select className="input w-56" value={qExamFilter} onChange={(e) => setQExamFilter(e.target.value)}>
+                <option value="">All Examinations</option>
+                {exams.map((ex) => <option key={ex.id} value={ex.id}>{ex.name}</option>)}
+              </select>
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => downloadFile('/exams/admin/questions/template', 'exam-questions-template.xlsx')} className="btn-secondary text-xs">
@@ -455,8 +467,9 @@ export const AdminExams: React.FC = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-indigo-600">Q{idx + 1}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-600">{q.topic}</span>
-                    <span className="px-2 py-0.5 rounded-full text-[11px] bg-orange-50 text-orange-700 capitalize">{q.difficulty}</span>
+                    {q.examination_name && (
+                      <span className="px-2 py-0.5 rounded-full text-[11px] bg-indigo-50 text-indigo-700 font-medium">{q.examination_name}</span>
+                    )}
                   </div>
                   <div className="font-semibold text-sm text-slate-900">{q.question_text}</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2 text-xs">
@@ -692,7 +705,21 @@ export const AdminExams: React.FC = () => {
               <h2 className="font-bold text-lg">Add MCQ Question</h2>
               <button onClick={() => setShowQModal(false)}><X className="w-5 h-5" /></button>
             </div>
-            <form onSubmit={createQuestion} className="space-y-3">
+            <form onSubmit={(e) => createQuestion(e, false)} className="space-y-3">
+              <div>
+                <label className="label">Select Examination</label>
+                <select
+                  className="input"
+                  value={qForm.examination_id}
+                  onChange={(e) => setQForm({ ...qForm, examination_id: e.target.value })}
+                  required
+                >
+                  <option value="">Choose an Examination</option>
+                  {exams.map((ex) => (
+                    <option key={ex.id} value={ex.id}>{ex.name}</option>
+                  ))}
+                </select>
+              </div>
               <div>
                 <label className="label">Question</label>
                 <textarea className="input" rows={2} value={qForm.question_text} onChange={(e) => setQForm({ ...qForm, question_text: e.target.value })} required />
@@ -703,32 +730,30 @@ export const AdminExams: React.FC = () => {
                 <div><label className="label">Option C</label><input className="input" value={qForm.option_c} onChange={(e) => setQForm({ ...qForm, option_c: e.target.value })} required /></div>
                 <div><label className="label">Option D</label><input className="input" value={qForm.option_d} onChange={(e) => setQForm({ ...qForm, option_d: e.target.value })} required /></div>
               </div>
-              <div className="grid grid-cols-3 gap-2.5">
-                <div>
-                  <label className="label">Correct Answer</label>
-                  <select className="input" value={qForm.correct_option} onChange={(e) => setQForm({ ...qForm, correct_option: e.target.value })}>
-                    <option value="A">Option A</option>
-                    <option value="B">Option B</option>
-                    <option value="C">Option C</option>
-                    <option value="D">Option D</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="label">Topic</label>
-                  <input className="input" value={qForm.topic} onChange={(e) => setQForm({ ...qForm, topic: e.target.value })} />
-                </div>
-                <div>
-                  <label className="label">Difficulty</label>
-                  <select className="input" value={qForm.difficulty} onChange={(e) => setQForm({ ...qForm, difficulty: e.target.value })}>
-                    <option value="easy">Easy</option>
-                    <option value="medium">Medium</option>
-                    <option value="hard">Hard</option>
-                  </select>
-                </div>
+              <div>
+                <label className="label">Correct Answer</label>
+                <select className="input" value={qForm.correct_option} onChange={(e) => setQForm({ ...qForm, correct_option: e.target.value })}>
+                  <option value="A">Option A</option>
+                  <option value="B">Option B</option>
+                  <option value="C">Option C</option>
+                  <option value="D">Option D</option>
+                </select>
               </div>
-              <div className="flex justify-end gap-2 pt-3">
+              <div className="flex flex-wrap justify-end gap-2 pt-3">
                 <button type="button" onClick={() => setShowQModal(false)} className="btn-secondary">Cancel</button>
-                <button type="submit" className="btn-primary">Save Question</button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    const formEl = e.currentTarget.closest('form');
+                    if (formEl && formEl.reportValidity()) {
+                      createQuestion(e as any, true);
+                    }
+                  }}
+                  className="btn-secondary border-indigo-300 text-indigo-700 hover:bg-indigo-50"
+                >
+                  Save & Add Next
+                </button>
+                <button type="submit" className="btn-primary">Save & Close</button>
               </div>
             </form>
           </div>

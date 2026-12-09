@@ -442,12 +442,13 @@ router.get('/admin/questions/template', authenticate, requireAdmin, (_req, res) 
 
 router.get('/admin/questions', authenticate, requireAdmin, async (req, res) => {
   await ensureExamTables();
-  const { search, topic, difficulty } = req.query;
-  const q = db('exam_questions');
-  if (search) q.where('question_text', 'like', `%${search}%`);
-  if (topic) q.where({ topic: String(topic) });
-  if (difficulty) q.where({ difficulty: String(difficulty) });
-  const questions = await q.orderBy('id', 'desc');
+  const { search, examination_id } = req.query;
+  const q = db('exam_questions')
+    .leftJoin('examinations', 'exam_questions.examination_id', 'examinations.id')
+    .select('exam_questions.*', 'examinations.name as examination_name');
+  if (search) q.where('exam_questions.question_text', 'like', `%${search}%`);
+  if (examination_id) q.where('exam_questions.examination_id', Number(examination_id));
+  const questions = await q.orderBy('exam_questions.id', 'desc');
   res.json({ questions });
 });
 
@@ -544,8 +545,9 @@ router.post('/admin/questions/bulk-upload', authenticate, requireAdmin, uploadIm
       }
 
       await db('exam_questions').insert({
-        topic,
-        difficulty: ['easy', 'medium', 'hard'].includes(difficulty) ? difficulty : 'medium',
+        examination_id: req.body.examination_id ? Number(req.body.examination_id) : null,
+        topic: 'General',
+        difficulty: 'medium',
         question_text: qText,
         option_a: optA,
         option_b: optB,
@@ -979,10 +981,11 @@ router.post('/candidate/session/:accessToken/start', requireCandidate, async (re
       return res.status(403).json({ error: 'Examination window has closed.' });
     }
 
-    // Select questions for this exam
-    const availableQs = await db('exam_questions')
-      .where((qb) => qb.whereNull('examination_id').orWhere('examination_id', exam.id))
-      .select('id');
+    // Select questions linked to this examination first (fallback to global pool if none linked)
+    let availableQs = await db('exam_questions').where({ examination_id: exam.id }).select('id');
+    if (availableQs.length === 0) {
+      availableQs = await db('exam_questions').whereNull('examination_id').select('id');
+    }
 
     if (availableQs.length === 0) {
       return res.status(400).json({ error: 'No questions are configured in the question bank yet.' });
