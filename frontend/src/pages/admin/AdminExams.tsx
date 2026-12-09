@@ -27,6 +27,7 @@ export const AdminExams: React.FC = () => {
   const [showQModal, setShowQModal] = useState(false);
   const [showExamModal, setShowExamModal] = useState(false);
   const [createdCreds, setCreatedCreds] = useState<any>(null);
+  const [createdExamLink, setCreatedExamLink] = useState<string | null>(null);
   const [bulkErrors, setBulkErrors] = useState<string[]>([]);
   const [viewAnswers, setViewAnswers] = useState<any[] | null>(null);
 
@@ -44,16 +45,33 @@ export const AdminExams: React.FC = () => {
   const [examForm, setExamForm] = useState({
     name: 'Online Assessment — Dec 2026',
     description: '',
-    total_questions: 60,
-    duration_minutes: 30,
+    total_questions: '60',
+    duration_minutes: '30',
     marks_per_question: 1,
-    passing_marks: 30,
+    passing_marks: '30',
     negative_marking_enabled: false,
     negative_marks: 0,
     start_time: '2026-12-10T11:00',
     end_time: '2026-12-10T11:30',
     assign_all_candidates: true,
   });
+
+  const handleTotalQuestionsChange = (raw: string) => {
+    const cleaned = raw.replace(/[^0-9]/g, '');
+    if (!cleaned) {
+      setExamForm((f) => ({ ...f, total_questions: '', duration_minutes: '', passing_marks: '' }));
+      return;
+    }
+    const q = Number(cleaned);
+    const autoDuration = Math.max(1, Math.ceil(q / 2));
+    const autoPassing = Math.max(1, Math.ceil(q / 2));
+    setExamForm((f) => ({
+      ...f,
+      total_questions: String(q),
+      duration_minutes: String(autoDuration),
+      passing_marks: String(autoPassing),
+    }));
+  };
 
   const loadAll = async () => {
     const [ov, cands, qs, exs, ress] = await Promise.all([
@@ -127,10 +145,17 @@ export const AdminExams: React.FC = () => {
 
   const createExam = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Interpret IST input as ISO
     const startIso = new Date(`${examForm.start_time}:00+05:30`).toISOString();
     const endIso = new Date(`${examForm.end_time}:00+05:30`).toISOString();
-    await api.post('/exams/admin/examinations', { ...examForm, start_time: startIso, end_time: endIso });
+    await api.post('/exams/admin/examinations', {
+      ...examForm,
+      total_questions: Math.max(1, Number(examForm.total_questions || 60)),
+      duration_minutes: Math.max(1, Number(examForm.duration_minutes || 30)),
+      passing_marks: Math.max(1, Number(examForm.passing_marks || 30)),
+      start_time: startIso,
+      end_time: endIso,
+    });
+    setCreatedExamLink(`${window.location.origin}/candidate/login`);
     setShowExamModal(false);
     loadAll();
   };
@@ -192,6 +217,30 @@ export const AdminExams: React.FC = () => {
           <ul className="list-disc pl-4 space-y-0.5 max-h-28 overflow-y-auto">
             {bulkErrors.map((err, i) => <li key={i}>{err}</li>)}
           </ul>
+        </div>
+      )}
+
+      {createdExamLink && (
+        <div className="mb-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <div className="font-bold text-sm mb-0.5">Examination Created! Share Candidate Test Login Link:</div>
+            <code className="bg-white px-2.5 py-1 rounded border border-indigo-200 font-semibold text-indigo-700 inline-block mt-1">
+              {createdExamLink}
+            </code>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(createdExamLink);
+                alert(`Copied Test Login Link:\n${createdExamLink}`);
+              }}
+              className="btn-primary text-xs py-1.5"
+            >
+              <Copy className="w-3.5 h-3.5" /> Copy Test Link
+            </button>
+            <button onClick={() => setCreatedExamLink(null)}><X className="w-4 h-4" /></button>
+          </div>
         </div>
       )}
 
@@ -452,6 +501,16 @@ export const AdminExams: React.FC = () => {
                     Assign All Candidates
                   </button>
                   <button
+                    onClick={() => {
+                      const link = `${window.location.origin}/candidate/login`;
+                      navigator.clipboard.writeText(link);
+                      alert(`Copied Candidate Test Login Link:\n${link}`);
+                    }}
+                    className="btn-secondary text-xs"
+                  >
+                    <Copy className="w-3.5 h-3.5" /> Copy Test Link
+                  </button>
+                  <button
                     onClick={async () => {
                       await api.post(`/exams/admin/examinations/${ex.id}/send-emails`, {});
                     }}
@@ -646,13 +705,46 @@ export const AdminExams: React.FC = () => {
                 <input className="input" value={examForm.name} onChange={(e) => setExamForm({ ...examForm, name: e.target.value })} required />
               </div>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setExamForm({ ...examForm, total_questions: 60, duration_minutes: 30, passing_marks: 30 })} className="btn-secondary text-xs py-1">Preset: 60 Qs / 30 Mins</button>
-                <button type="button" onClick={() => setExamForm({ ...examForm, total_questions: 30, duration_minutes: 15, passing_marks: 15 })} className="btn-secondary text-xs py-1">Preset: 30 Qs / 15 Mins</button>
+                <button type="button" onClick={() => handleTotalQuestionsChange('60')} className="btn-secondary text-xs py-1">Preset: 60 Qs / 30 Mins</button>
+                <button type="button" onClick={() => handleTotalQuestionsChange('30')} className="btn-secondary text-xs py-1">Preset: 30 Qs / 15 Mins</button>
               </div>
               <div className="grid grid-cols-3 gap-3">
-                <div><label className="label">Total Questions</label><input type="number" className="input" value={examForm.total_questions} onChange={(e) => setExamForm({ ...examForm, total_questions: Number(e.target.value) })} /></div>
-                <div><label className="label">Duration (Mins)</label><input type="number" className="input" value={examForm.duration_minutes} onChange={(e) => setExamForm({ ...examForm, duration_minutes: Number(e.target.value) })} /></div>
-                <div><label className="label">Passing Marks</label><input type="number" className="input" value={examForm.passing_marks} onChange={(e) => setExamForm({ ...examForm, passing_marks: Number(e.target.value) })} /></div>
+                <div>
+                  <label className="label">Total Questions</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className="input"
+                    placeholder="e.g. 60"
+                    value={examForm.total_questions}
+                    onChange={(e) => handleTotalQuestionsChange(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="label">Duration (Mins)</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className="input"
+                    placeholder="Auto"
+                    value={examForm.duration_minutes}
+                    onChange={(e) => setExamForm({ ...examForm, duration_minutes: e.target.value.replace(/[^0-9]/g, '') })}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="label">Passing Marks</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className="input"
+                    placeholder="Auto"
+                    value={examForm.passing_marks}
+                    onChange={(e) => setExamForm({ ...examForm, passing_marks: e.target.value.replace(/[^0-9]/g, '') })}
+                    required
+                  />
+                </div>
               </div>
               <div>
                 <label className="label">Start Date & Time (IST)</label>
