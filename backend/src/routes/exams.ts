@@ -172,6 +172,16 @@ function generateAccessToken() {
   return crypto.randomBytes(16).toString('hex');
 }
 
+// Safely parses DATETIME from both SQLite (string 'YYYY-MM-DD HH:MM:SS') and MySQL/TiDB (JS Date object or ISO string)
+function parseDbDate(val: any): Date {
+  if (val instanceof Date) return val;
+  const s = String(val || '').trim();
+  if (!s) return new Date(0);
+  if (s.includes('T')) return new Date(s.endsWith('Z') ? s : `${s}Z`);
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) return new Date(s.replace(' ', 'T') + 'Z');
+  return new Date(s);
+}
+
 async function evaluateAndFinalizeSession(sessionId: number, status: 'submitted' | 'auto_submitted') {
   const session = await db('exam_sessions').where({ id: sessionId }).first();
   if (!session || session.status !== 'in_progress') return session;
@@ -928,7 +938,7 @@ router.get('/candidate/portal', requireCandidate, async (req: any, res) => {
     .orderBy('examinations.start_time', 'desc');
 
   const items = assignments.map((a) => {
-    const endDt = new Date(String(a.end_time).replace(' ', 'T') + (String(a.end_time).includes('Z') ? '' : 'Z'));
+    const endDt = parseDbDate(a.end_time);
     const notExpired = now <= endDt;
     // Once Admin manually clicks OPEN EXAMINATION, candidates can start immediately (until end_time)
     const canStart = Boolean(a.is_manually_opened) && a.status === 'open' && notExpired && (!a.session_status || a.session_status === 'in_progress');
@@ -966,14 +976,14 @@ router.post('/candidate/session/:accessToken/start', requireCandidate, async (re
     if (session.status !== 'in_progress') {
       return res.json({ alreadyCompleted: true, session, exam: { name: exam.name, passing_marks: exam.passing_marks } });
     }
-    const deadlineDt = new Date(String(session.server_deadline_at).replace(' ', 'T') + 'Z');
+    const deadlineDt = parseDbDate(session.server_deadline_at);
     if (now >= deadlineDt) {
       const finalized = await evaluateAndFinalizeSession(session.id, 'auto_submitted');
       return res.json({ alreadyCompleted: true, session: finalized, exam: { name: exam.name, passing_marks: exam.passing_marks } });
     }
   } else {
     // Enforce Admin manual OPEN and end_time window
-    const endDt = new Date(String(exam.end_time).replace(' ', 'T') + 'Z');
+    const endDt = parseDbDate(exam.end_time);
     if (!exam.is_manually_opened || exam.status !== 'open') {
       return res.status(403).json({ error: 'Examination has not been opened by Admin yet.' });
     }
@@ -1045,7 +1055,7 @@ router.post('/candidate/session/:accessToken/start', requireCandidate, async (re
       selected_option: subMap.get(q.id) || null,
     }));
 
-  const deadlineDt = new Date(String(session.server_deadline_at).replace(' ', 'T') + 'Z');
+  const deadlineDt = parseDbDate(session.server_deadline_at);
   const remainingSeconds = Math.max(0, Math.floor((deadlineDt.getTime() - now.getTime()) / 1000));
 
   res.json({
@@ -1089,7 +1099,7 @@ router.post('/candidate/session/:sessionId/answer', requireCandidate, async (req
   }
 
   const now = new Date();
-  const deadlineDt = new Date(String(session.server_deadline_at).replace(' ', 'T') + 'Z');
+  const deadlineDt = parseDbDate(session.server_deadline_at);
   if (now > deadlineDt) {
     const finalized = await evaluateAndFinalizeSession(sessionId, 'auto_submitted');
     return res.status(400).json({ error: 'Time expired. Examination auto-submitted.', session: finalized });

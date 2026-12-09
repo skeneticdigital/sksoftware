@@ -9,6 +9,13 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { DateTimeDropdown } from '../../components/DateTimeDropdowns';
 import { PasswordInput } from '../../components/PasswordInput';
 
+function formatIst(raw: any): string {
+  if (!raw) return '—';
+  const s = String(raw).trim();
+  const d = s.includes('T') ? new Date(s) : new Date(s.replace(' ', 'T') + 'Z');
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+}
+
 export const AdminExams: React.FC = () => {
   const [tab, setTab] = useState<'overview' | 'candidates' | 'questions' | 'exams' | 'results'>('overview');
   const [overview, setOverview] = useState<any>({ stats: {}, exams: [] });
@@ -330,7 +337,7 @@ export const AdminExams: React.FC = () => {
                         <StatusBadge value={ex.status} />
                       </div>
                       <div className="text-xs text-slate-500 mt-1">
-                        {ex.total_questions} Questions · {ex.duration_minutes} mins · Pass: {ex.passing_marks} · Assigned: {ex.assigned_count} · Start: {new Date(ex.start_time + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
+                        {ex.total_questions} Questions · {ex.duration_minutes} mins · Pass: {ex.passing_marks} · Assigned: {ex.assigned_count} · Start: {formatIst(ex.start_time)} IST
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -533,8 +540,8 @@ export const AdminExams: React.FC = () => {
                   </div>
                   <div className="mt-3 p-3 rounded-lg bg-slate-50 text-xs space-y-1 text-slate-600">
                     <div>Questions: <strong>{ex.total_questions}</strong> | Duration: <strong>{ex.duration_minutes} mins</strong> | Pass: <strong>{ex.passing_marks}</strong></div>
-                    <div>Start (IST): <strong>{new Date(ex.start_time + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</strong></div>
-                    <div>End (IST): <strong>{new Date(ex.end_time + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</strong></div>
+                    <div>Start (IST): <strong>{formatIst(ex.start_time)}</strong></div>
+                    <div>End (IST): <strong>{formatIst(ex.end_time)}</strong></div>
                     <div>Assigned Candidates: <strong>{ex.assigned_count}</strong> | Attempts: <strong>{ex.attempt_count}</strong></div>
                   </div>
                 </div>
