@@ -458,7 +458,7 @@ router.get('/admin/questions', authenticate, requireAdmin, async (req, res) => {
     .select('exam_questions.*', 'examinations.name as examination_name');
   if (search) q.where('exam_questions.question_text', 'like', `%${search}%`);
   if (examination_id) q.where('exam_questions.examination_id', Number(examination_id));
-  const questions = await q.orderBy('exam_questions.id', 'desc');
+  const questions = await q.orderBy('exam_questions.id', 'asc');
   res.json({ questions });
 });
 
