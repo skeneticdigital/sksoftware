@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Users, BookOpen, CheckCircle2, XCircle, Award, Plus, Upload, Download,
-  Play, Square, Copy, Mail, Trash2, Eye, X, Search
+  Play, Square, Copy, Mail, Trash2, Eye, X, Search, Edit2
 } from 'lucide-react';
 import api, { API_BASE, getActiveToken } from '../../api/client';
 import { AdminShell } from './AdminShell';
@@ -26,6 +26,7 @@ export const AdminExams: React.FC = () => {
   const [showCandModal, setShowCandModal] = useState(false);
   const [showQModal, setShowQModal] = useState(false);
   const [showExamModal, setShowExamModal] = useState(false);
+  const [editingExamId, setEditingExamId] = useState<number | null>(null);
   const [createdCreds, setCreatedCreds] = useState<any>(null);
   const [createdExamLink, setCreatedExamLink] = useState<string | null>(null);
   const [bulkErrors, setBulkErrors] = useState<string[]>([]);
@@ -143,19 +144,48 @@ export const AdminExams: React.FC = () => {
     e.target.value = '';
   };
 
+  const openEditExam = (ex: any) => {
+    const toIstInput = (raw: string) => {
+      const d = new Date(String(raw).replace(' ', 'T') + (String(raw).includes('Z') ? '' : 'Z'));
+      const ist = new Date(d.getTime() + 330 * 60000);
+      return ist.toISOString().slice(0, 16);
+    };
+    setEditingExamId(ex.id);
+    setExamForm({
+      name: ex.name,
+      description: ex.description || '',
+      total_questions: String(ex.total_questions),
+      duration_minutes: String(ex.duration_minutes),
+      marks_per_question: Number(ex.marks_per_question || 1),
+      passing_marks: String(ex.passing_marks),
+      negative_marking_enabled: Boolean(ex.negative_marking_enabled),
+      negative_marks: Number(ex.negative_marks || 0),
+      start_time: toIstInput(ex.start_time),
+      end_time: toIstInput(ex.end_time),
+      assign_all_candidates: false,
+    });
+    setShowExamModal(true);
+  };
+
   const createExam = async (e: React.FormEvent) => {
     e.preventDefault();
     const startIso = new Date(`${examForm.start_time}:00+05:30`).toISOString();
     const endIso = new Date(`${examForm.end_time}:00+05:30`).toISOString();
-    await api.post('/exams/admin/examinations', {
+    const payload = {
       ...examForm,
       total_questions: Math.max(1, Number(examForm.total_questions || 60)),
       duration_minutes: Math.max(1, Number(examForm.duration_minutes || 30)),
       passing_marks: Math.max(1, Number(examForm.passing_marks || 30)),
       start_time: startIso,
       end_time: endIso,
-    });
-    setCreatedExamLink(`${window.location.origin}/candidate/login`);
+    };
+    if (editingExamId) {
+      await api.put(`/exams/admin/examinations/${editingExamId}`, payload);
+      setEditingExamId(null);
+    } else {
+      await api.post('/exams/admin/examinations', payload);
+      setCreatedExamLink(`${window.location.origin}/candidate/login`);
+    }
     setShowExamModal(false);
     loadAll();
   };
@@ -249,9 +279,7 @@ export const AdminExams: React.FC = () => {
           <div>
             <div className="font-bold text-sm mb-1">Candidate Credentials Created</div>
             <div>Name: <strong>{createdCreds.name}</strong> | Username: <strong>{createdCreds.username}</strong> | Password: <strong>{createdCreds.tempPassword}</strong></div>
-            {createdCreds.accessToken && (
-              <div className="mt-1">Individual Link: <code className="bg-white px-2 py-0.5 rounded">{window.location.origin}/exam/{createdCreds.accessToken}</code></div>
-            )}
+            <div className="mt-1">Candidate Test Login Link: <code className="bg-white px-2 py-0.5 rounded">{window.location.origin}/candidate/login</code></div>
           </div>
           <button onClick={() => setCreatedCreds(null)}><X className="w-4 h-4" /></button>
         </div>
@@ -472,7 +500,23 @@ export const AdminExams: React.FC = () => {
                 <div>
                   <div className="flex justify-between items-start gap-2">
                     <h3 className="font-bold text-slate-900">{ex.name}</h3>
-                    <StatusBadge value={ex.status} />
+                    <div className="flex items-center gap-1.5">
+                      <StatusBadge value={ex.status} />
+                      <button onClick={() => openEditExam(ex)} className="p-1.5 rounded hover:bg-indigo-50 text-indigo-600" title="Edit Examination">
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={async () => {
+                          if (!confirm('Delete this examination permanently?')) return;
+                          await api.delete(`/exams/admin/examinations/${ex.id}`);
+                          loadAll();
+                        }}
+                        className="p-1.5 rounded hover:bg-rose-50 text-rose-600"
+                        title="Delete Examination"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-3 p-3 rounded-lg bg-slate-50 text-xs space-y-1 text-slate-600">
                     <div>Questions: <strong>{ex.total_questions}</strong> | Duration: <strong>{ex.duration_minutes} mins</strong> | Pass: <strong>{ex.passing_marks}</strong></div>

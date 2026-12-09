@@ -651,6 +651,31 @@ router.post('/admin/examinations', authenticate, requireAdmin, async (req, res) 
   res.status(201).json({ message: 'Examination scheduled successfully', examination: exam });
 });
 
+// Edit Examination
+router.put('/admin/examinations/:id', authenticate, requireAdmin, async (req, res) => {
+  await ensureExamTables();
+  const id = Number(req.params.id);
+  const { name, description, total_questions, duration_minutes, passing_marks, start_time, end_time } = req.body;
+  const updates: Record<string, any> = { updated_at: toSqlDateTime() };
+  if (name !== undefined) updates.name = String(name).trim();
+  if (description !== undefined) updates.description = description || null;
+  if (total_questions !== undefined) updates.total_questions = Number(total_questions);
+  if (duration_minutes !== undefined) updates.duration_minutes = Number(duration_minutes);
+  if (passing_marks !== undefined) updates.passing_marks = Number(passing_marks);
+  if (start_time) updates.start_time = toSqlDateTime(start_time);
+  if (end_time) updates.end_time = toSqlDateTime(end_time);
+  await db('examinations').where({ id }).update(updates);
+  const updated = await db('examinations').where({ id }).first();
+  res.json({ message: 'Examination updated successfully', examination: updated });
+});
+
+// Delete Examination
+router.delete('/admin/examinations/:id', authenticate, requireAdmin, async (req, res) => {
+  await ensureExamTables();
+  await db('examinations').where({ id: Number(req.params.id) }).del();
+  res.json({ message: 'Examination deleted permanently' });
+});
+
 // Admin manual status controls: publish | open | close | scheduled
 router.put('/admin/examinations/:id/control', authenticate, requireAdmin, async (req, res) => {
   await ensureExamTables();
@@ -901,14 +926,14 @@ router.get('/candidate/portal', requireCandidate, async (req: any, res) => {
     .orderBy('examinations.start_time', 'desc');
 
   const items = assignments.map((a) => {
-    const startDt = new Date(String(a.start_time).replace(' ', 'T') + (String(a.start_time).includes('Z') ? '' : 'Z'));
     const endDt = new Date(String(a.end_time).replace(' ', 'T') + (String(a.end_time).includes('Z') ? '' : 'Z'));
-    const isScheduleActive = now >= startDt && now <= endDt;
-    const canStart = Boolean(a.is_manually_opened) && a.status === 'open' && isScheduleActive && (!a.session_status || a.session_status === 'in_progress');
+    const notExpired = now <= endDt;
+    // Once Admin manually clicks OPEN EXAMINATION, candidates can start immediately (until end_time)
+    const canStart = Boolean(a.is_manually_opened) && a.status === 'open' && notExpired && (!a.session_status || a.session_status === 'in_progress');
     return {
       ...a,
       canStart,
-      isScheduleActive,
+      isScheduleActive: notExpired,
     };
   });
 
@@ -945,14 +970,10 @@ router.post('/candidate/session/:accessToken/start', requireCandidate, async (re
       return res.json({ alreadyCompleted: true, session: finalized, exam: { name: exam.name, passing_marks: exam.passing_marks } });
     }
   } else {
-    // Enforce BOTH conditions: Admin manually opened AND scheduled time arrived
-    const startDt = new Date(String(exam.start_time).replace(' ', 'T') + 'Z');
+    // Enforce Admin manual OPEN and end_time window
     const endDt = new Date(String(exam.end_time).replace(' ', 'T') + 'Z');
     if (!exam.is_manually_opened || exam.status !== 'open') {
       return res.status(403).json({ error: 'Examination has not been opened by Admin yet.' });
-    }
-    if (now < startDt) {
-      return res.status(403).json({ error: 'Scheduled examination opening time has not arrived yet.' });
     }
     if (now > endDt) {
       return res.status(403).json({ error: 'Examination window has closed.' });
