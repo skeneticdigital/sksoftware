@@ -17,6 +17,7 @@ import notificationRoutes from './routes/notifications.js';
 import reportRoutes from './routes/reports.js';
 import settingsRoutes from './routes/settings.js';
 import videoRoutes from './routes/videos.js';
+import examRoutes from './routes/exams.js';
 
 const helmetMiddleware = (helmet as any).default || helmet;
 const rateLimitMiddleware = (rateLimit as any).default || rateLimit;
@@ -79,6 +80,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/videos', videoRoutes);
+app.use('/api/exams', examRoutes);
 
 // Global error handler
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

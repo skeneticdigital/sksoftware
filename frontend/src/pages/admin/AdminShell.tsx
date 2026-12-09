@@ -5,6 +5,7 @@ import {
   Clock,
   ClipboardCheck,
   Video,
+  FileCheck2,
   BarChart3,
   Settings,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ const adminNav: NavItem[] = [
   { label: 'Attendance & GPS', path: '/admin/attendance', icon: <Clock className="w-4 h-4" /> },
   { label: 'Work Monitoring', path: '/admin/monitoring', icon: <ClipboardCheck className="w-4 h-4" /> },
   { label: 'Videos', path: '/admin/videos', icon: <Video className="w-4 h-4" /> },
+  { label: 'Online Exams', path: '/admin/exams', icon: <FileCheck2 className="w-4 h-4" /> },
   { label: 'Reports & Exports', path: '/admin/reports', icon: <BarChart3 className="w-4 h-4" /> },
   { label: 'Settings', path: '/admin/settings', icon: <Settings className="w-4 h-4" /> },
 ];

@@ -9,8 +9,11 @@ import { AdminEmployees } from './pages/admin/AdminEmployees';
 import { AdminAttendance } from './pages/admin/AdminAttendance';
 import { AdminWorkMonitoring } from './pages/admin/AdminWorkMonitoring';
 import { AdminVideos } from './pages/admin/AdminVideos';
+import { AdminExams } from './pages/admin/AdminExams';
 import { AdminReports } from './pages/admin/AdminReports';
 import { AdminSettings } from './pages/admin/AdminSettings';
+import { CandidateLogin } from './pages/candidate/CandidateLogin';
+import { CandidateExam } from './pages/candidate/CandidateExam';
 import { EmployeeDashboard } from './pages/employee/EmployeeDashboard';
 import { EmployeeAttendance } from './pages/employee/EmployeeAttendance';
 import { EmployeeTasks } from './pages/employee/EmployeeTasks';
@@ -49,8 +52,14 @@ export const App: React.FC = () => {
           <Route path="/admin/attendance" element={<AdminRoute><AdminAttendance /></AdminRoute>} />
           <Route path="/admin/monitoring" element={<AdminRoute><AdminWorkMonitoring /></AdminRoute>} />
           <Route path="/admin/videos" element={<AdminRoute><AdminVideos /></AdminRoute>} />
+          <Route path="/admin/exams" element={<AdminRoute><AdminExams /></AdminRoute>} />
           <Route path="/admin/reports" element={<AdminRoute><AdminReports /></AdminRoute>} />
           <Route path="/admin/settings" element={<AdminRoute><AdminSettings /></AdminRoute>} />
+
+          {/* Candidate Examination Portal Routes */}
+          <Route path="/candidate/login" element={<CandidateLogin />} />
+          <Route path="/candidate/portal" element={<CandidateLogin />} />
+          <Route path="/exam/:accessToken" element={<CandidateExam />} />
 
           {/* User Protected Routes */}
           <Route path="/user/dashboard" element={<UserRoute><EmployeeDashboard /></UserRoute>} />
