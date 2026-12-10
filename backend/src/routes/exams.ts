@@ -890,7 +890,10 @@ router.post('/candidate/login', async (req, res) => {
   const { username, password } = req.body;
   if (!username || !password) return res.status(400).json({ error: 'Username and password are required' });
 
-  const cand = await db('exam_candidates').where({ username: String(username).trim() }).first();
+  const inputLower = String(username).trim().toLowerCase();
+  const cand = await db('exam_candidates')
+    .whereRaw('LOWER(username) = ? OR LOWER(email) = ?', [inputLower, inputLower])
+    .first();
   if (!cand || !cand.is_active) {
     return res.status(401).json({ error: 'Invalid candidate username or account inactive' });
   }
