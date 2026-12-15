@@ -128,7 +128,7 @@ router.post('/', authenticate, requireAdmin, uploadPhoto.single('profile_photo')
   }
 
   try {
-    const hash = await bcrypt.hash(password, 10);
+    const hash = await bcrypt.hash(String(password).trim(), 10);
     const photoUrl = req.file ? `/uploads/photos/${req.file.filename}` : null;
 
     const [empId] = await db('employees').insert({
@@ -196,9 +196,14 @@ router.put('/:id', authenticate, requireAdmin, uploadPhoto.single('profile_photo
 
   try {
     await db('employees').where({ id }).update(updates);
-    if (req.body.password && String(req.body.password).length >= 6) {
-      const hash = await bcrypt.hash(String(req.body.password), 10);
-      await db('employee_credentials').where({ employee_id: id }).update({ password_hash: hash, updated_at: toSqlDateTime() });
+    if (req.body.password && String(req.body.password).trim().length >= 6) {
+      const hash = await bcrypt.hash(String(req.body.password).trim(), 10);
+      const existingCred = await db('employee_credentials').where({ employee_id: id }).first();
+      if (existingCred) {
+        await db('employee_credentials').where({ employee_id: id }).update({ password_hash: hash, updated_at: toSqlDateTime() });
+      } else {
+        await db('employee_credentials').insert({ employee_id: id, password_hash: hash });
+      }
     }
     await logAudit({
       actorType: 'admin',

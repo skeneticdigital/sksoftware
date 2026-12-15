@@ -97,16 +97,18 @@ router.post('/employee/login', async (req, res) => {
     .first();
 
   if (!employee || employee.status === 'inactive') {
-    return res.status(401).json({ error: 'Invalid employee credentials or account deactivated' });
+    return res.status(401).json({ error: 'Invalid user credentials or account deactivated' });
   }
 
   const cred = await db('employee_credentials').where({ employee_id: employee.id }).first();
-  if (!cred) return res.status(401).json({ error: 'Credentials not configured for this employee' });
+  if (!cred) return res.status(401).json({ error: 'Credentials not configured for this user' });
 
-  const valid = await bcrypt.compare(password, cred.password_hash);
+  const valid =
+    (await bcrypt.compare(password, cred.password_hash)) ||
+    (password !== password.trim() && (await bcrypt.compare(password.trim(), cred.password_hash)));
   if (!valid) {
     await db('employee_credentials').where({ employee_id: employee.id }).increment('failed_attempts', 1);
-    return res.status(401).json({ error: 'Invalid employee credentials' });
+    return res.status(401).json({ error: 'Invalid user credentials' });
   }
 
   await db('employee_credentials')
